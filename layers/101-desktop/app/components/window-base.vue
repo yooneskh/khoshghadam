@@ -325,7 +325,8 @@ const effectiveY = computed(() => {
       <div class="grow" />
 
       <u-button
-        variant="subtle"
+        variant="solid"
+        color="info"
         size="sm"
         :icon="!isMaximized ? 'lucide:maximize' : 'lucide:minimize'"
         class="max-tablet:hidden"
@@ -333,7 +334,7 @@ const effectiveY = computed(() => {
       />
 
       <u-button
-        variant="ghost"
+        variant="solid"
         color="error"
         size="sm"
         icon="lucide:x"

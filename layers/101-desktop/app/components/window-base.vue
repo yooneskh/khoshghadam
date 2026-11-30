@@ -214,21 +214,25 @@ function getCursorClass(direction) {
 
 /* dimensions */
 
+const availableHeight = computed(() => {
+  return windowHeight.value - taskBarHeight;
+});
+
 const effectiveWidth = computed(() => {
   if (isMaximized.value) {
     return windowWidth.value;
   }
   else {
-    return width.value;
+    return Math.min(width.value, windowWidth.value);
   }
 });
 
 const effectiveHeight = computed(() => {
   if (isMaximized.value) {
-    return windowHeight.value - taskBarHeight;
+    return availableHeight.value;
   }
   else {
-    return height.value;
+    return Math.min(height.value, availableHeight.value);
   }
 });
 
@@ -237,7 +241,7 @@ const effectiveX = computed(() => {
     return 0;
   }
   else {
-    return radClamp(x.value, 0, windowWidth.value - width.value);
+    return radClamp(x.value, 0, Math.max(0, windowWidth.value - effectiveWidth.value));
   }
 });
 
@@ -246,7 +250,7 @@ const effectiveY = computed(() => {
     return 0;
   }
   else {
-    return radClamp(y.value, 0, windowHeight.value - height.value - taskBarHeight);
+    return radClamp(y.value, 0, Math.max(0, availableHeight.value - effectiveHeight.value));
   }
 });
 

@@ -66,30 +66,28 @@ useJsonld({
 
 /* entries */
 
-import EntriesGrid from '../atoms/entries-grid.vue';
+const entries = [
+  {
+    pito: 'address-book',
+    name: 'Flash Lessons',
+    to: {
+      name: 'flash-cards.list',
+    },
+  },
+  {
+    pito: 'address-book',
+    name: 'Flash Journeys',
+    to: {
+      name: 'flash-cards.flash-card-journeys.list',
+    },
+  },
+];
 
 </script>
 
 
 <template>
   <window-base pito="address-book" title="Learning Center">
-    <entries-grid
-      :items="[
-        {
-          pito: 'address-book',
-          name: 'Flash Lessons',
-          to: {
-            name: 'flash-cards.list',
-          },
-        },
-        {
-          pito: 'address-book',
-          name: 'Flash Journeys',
-          to: {
-            name: 'flash-cards.flash-card-journeys.list',
-          },
-        },
-      ]"
-    />
+    <entries-table :items="entries" />
   </window-base>
 </template>

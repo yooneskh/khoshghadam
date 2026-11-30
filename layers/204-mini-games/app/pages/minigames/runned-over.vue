@@ -1308,7 +1308,7 @@ function handleSurfaceClick() {
   <window-base pito="game-controller" title="Runned Over">
     <div ref="gameSurfaceEl" class="relative h-full min-h-[28rem] overflow-hidden touch-none select-none overscroll-none" :style="{ backgroundColor: sceneTint }" @click="handleSurfaceClick()">
 
-      <tres-canvas shadows :clear-color="sceneTint" class="absolute inset-0" @ready="handleReady($event)" @loop="handleLoop($event)">
+      <TresCanvas shadows :clear-color="sceneTint" class="absolute inset-0" @ready="handleReady($event)" @loop="handleLoop($event)">
 
         <tres-perspective-camera
           ref="playerCamera"
@@ -2674,7 +2674,7 @@ function handleSurfaceClick() {
 
         </tres-group>
 
-      </tres-canvas>
+      </TresCanvas>
 
       <div
         class="absolute inset-0 pointer-events-none"

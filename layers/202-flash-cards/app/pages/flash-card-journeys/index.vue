@@ -3,7 +3,7 @@
 /* responsibility */
 
 // Lists the flash card journeys
-// with the user's progress on each.
+// with each journey's progress.
 
 
 /* page */
@@ -36,6 +36,24 @@ const journeysData = computed(() => {
 
 const isJourneysPending = computed(() => {
   return isAvailableJourneysPending.value || (isUserAuthenticated.value && isJourneyStatesPending.value);
+});
+
+const journeyEntries = computed(() => {
+  return journeysData.value?.map(it => {
+    return {
+      pito: 'folder-opened',
+      name: it.name,
+      description: it.description,
+      completed: it.completed,
+      steps: it.steps,
+      to: {
+        name: 'flash-cards.flash-card-journeys.single',
+        params: {
+          journeySlug: it.slug,
+        },
+      },
+    };
+  });
 });
 
 
@@ -94,79 +112,46 @@ useJsonld(() => !journeysData.value ? null : {
 
 <template>
   <window-base pito="address-book" title="Flash Card Journeys" :loading="isJourneysPending">
-    <div class="p-3">
+    <entries-table
+      :items="journeyEntries"
+      :columns="[
+        {
+          id: 'description',
+          header: 'Description',
+        },
+        {
+          id: 'progress',
+          header: 'Progress',
+        },
+      ]">
+      <template #progress="{ item }">
 
-      <template v-if="journeysData?.length">
-        <div class="grid gap-3 tablet:grid-cols-2">
-          <template v-for="journey of journeysData" :key="journey._id">
-            <nuxt-link
-              class="p-4 border border-default rounded-xl hover:bg-elevated"
-              :to="{
-                name: 'flash-cards.flash-card-journeys.single',
-                params: {
-                  journeySlug: journey.slug,
-                },
-              }">
-              <div class="flex items-start gap-3">
-
-                <div class="grow">
-
-                  <h2 class="font-semibold">
-                    {{ journey.name }}
-                  </h2>
-
-                  <p class="text-sm mt-1">
-                    {{ journey.description }}
-                  </p>
-
-                </div>
-
-                <template v-if="isUserAuthenticated && journey.completed">
-                  <u-badge
-                    variant="subtle"
-                    color="success"
-                    icon="lucide:circle-check"
-                    label="Completed"
-                  />
-                </template>
-
-                <template v-else-if="isUserAuthenticated">
-                  <u-badge
-                    variant="subtle"
-                    icon="lucide:route"
-                    :label="`${journey.steps.filter(it => it.completed).length} / ${journey.steps.length}`"
-                  />
-                </template>
-
-                <template v-else>
-                  <u-badge
-                    variant="subtle"
-                    icon="lucide:route"
-                    :label="`${journey.steps.length} steps`"
-                  />
-                </template>
-
-              </div>
-            </nuxt-link>
-          </template>
-        </div>
-      </template>
-
-      <template v-else>
-        <div class="h-full flex flex-col items-center justify-center py-12 text-center">
-
-          <u-icon
-            name="lucide:route"
-            class="size-10 text-muted"
+        <template v-if="isUserAuthenticated && item.completed">
+          <u-badge
+            variant="subtle"
+            color="success"
+            icon="lucide:circle-check"
+            label="Completed"
           />
+        </template>
 
-          <p class="mt-3 text-muted">
-            No flash card journeys are available yet.
-          </p>
+        <template v-else-if="isUserAuthenticated">
+          <u-badge
+            variant="subtle"
+            icon="lucide:route"
+            :label="`${item.steps.filter(it => it.completed).length} / ${item.steps.length}`"
+          />
+        </template>
 
-        </div>
+        <template v-else>
+          <u-badge
+            variant="subtle"
+            icon="lucide:route"
+            :label="`${item.steps.length} steps`"
+          />
+        </template>
+
       </template>
-
-    </div>
+    </entries-table>
   </window-base>
 </template>

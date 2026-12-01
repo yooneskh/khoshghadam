@@ -20,7 +20,7 @@ useHead({
 });
 
 useSeoMeta({
-  description: 'Tiny arcade games in the browser. First up: Runned Over. Dodge or become a pancake.',
+  description: 'Tiny arcade games in the browser. Runned Over and Minesweeper.',
 });
 
 useJsonld({
@@ -40,7 +40,7 @@ useJsonld({
     {
       '@type': 'CollectionPage',
       'name': 'Minigames',
-      'description': 'Tiny arcade games in the browser. First up: Runned Over. Dodge or become a pancake.',
+      'description': 'Tiny arcade games in the browser. Runned Over and Minesweeper.',
       'url': 'https://khoshghadam.com/minigames',
       'mainEntity': {
         '@type': 'ItemList',
@@ -50,6 +50,12 @@ useJsonld({
             'position': 1,
             'name': 'Runned Over',
             'url': 'https://khoshghadam.com/minigames/runned-over',
+          },
+          {
+            '@type': 'ListItem',
+            'position': 2,
+            'name': 'Minesweeper',
+            'url': 'https://khoshghadam.com/minigames/minesweeper',
           },
         ],
       },
@@ -66,6 +72,13 @@ const games = [
     name: 'Runned Over',
     to: {
       name: 'mini-games.runned-over',
+    },
+  },
+  {
+    pito: 'game-controller',
+    name: 'Minesweeper',
+    to: {
+      name: 'mini-games.minesweeper',
     },
   },
 ];

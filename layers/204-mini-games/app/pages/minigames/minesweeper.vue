@@ -77,7 +77,6 @@ const phase = ref('menu');
 const overReason = ref('lose');
 const difficultyId = ref('beginner');
 
-
 const sim = {
   lookYaw: 0,
   lookPitch: -0.32,
@@ -98,6 +97,8 @@ const sim = {
   lookLastY: 0,
   timeScale: 1,
   fovKick: 0,
+  dustAcc: 0,
+  bannerUntil: 0,
   elapsed: 0,
   elapsedPlay: 0,
   timerRunning: false,
@@ -115,61 +116,6 @@ const field = {
 };
 
 const stride = field.cell + field.gap;
-
-const clouds = [
-  {
-    id: 'cloud-1',
-    position: [
-      8,
-      9,
-      -12,
-    ],
-    size: [
-      3.4,
-      0.7,
-      1.8,
-    ],
-  },
-  {
-    id: 'cloud-2',
-    position: [
-      -11,
-      11,
-      -6,
-    ],
-    size: [
-      4.2,
-      0.6,
-      2.1,
-    ],
-  },
-  {
-    id: 'cloud-3',
-    position: [
-      4,
-      13,
-      14,
-    ],
-    size: [
-      3.1,
-      0.55,
-      1.6,
-    ],
-  },
-  {
-    id: 'cloud-4',
-    position: [
-      -7,
-      8,
-      16,
-    ],
-    size: [
-      2.6,
-      0.5,
-      1.4,
-    ],
-  },
-];
 
 
 /* input */
@@ -523,6 +469,8 @@ function handleSurfacePointerDown(event) {
 /* field */
 
 import { difficulties, createBoard, cellAt, reveal, chord, toggleFlag } from '../../libs/minesweeper-rules';
+import { buildLamps, buildTeeth } from '../../libs/minesweeper-rim';
+import { playBeep, closeAudioContext } from '../../libs/runned-over-audio';
 
 
 const board = ref(null);
@@ -546,6 +494,14 @@ const deck = computed(() => {
     depth: span(board.value.rows),
   };
 
+});
+
+const lamps = computed(() => {
+  return buildLamps(deck.value);
+});
+
+const edgeTeeth = computed(() => {
+  return buildTeeth(deck.value);
 });
 
 const boothAnchor = computed(() => {
@@ -668,8 +624,20 @@ function flagHere() {
 
   const changed = toggleFlag(board.value, spot.col, spot.row);
 
-  if (changed) {
-    playBeep(340, 0.05, 0.024);
+  if (!changed) {
+    return;
+  }
+
+
+  const cell = cellAt(board.value, spot.col, spot.row);
+  const place = cellPosition(spot.col, spot.row, board.value.cols, board.value.rows);
+  playBeep(340, 0.05, 0.024);
+
+  if (cell.flagged) {
+    burstCrumbs(place.x, 0.7, place.z, 4, '#e07a2f', 2.2, true);
+  }
+  else {
+    burstCrumbs(place.x, 0.55, place.z, 4, '#c4b8a5', 1.4, false);
   }
 
 }
@@ -695,6 +663,9 @@ function handleLanding() {
   }
 
 
+  burstCrumbs(sim.playerX, 0.08, sim.playerZ, 6, '#c4b8a5', 1.8, false);
+
+
   const result = cell.revealed && !cell.mine && cell.adjacent > 0 ? chord(board.value, spot.col, spot.row) : reveal(board.value, spot.col, spot.row);
 
   if (result.kind === 'none') {
@@ -718,6 +689,14 @@ function handleLanding() {
 
   if (result.kind === 'open') {
     playBeep(result.opened.length > 8 ? 680 : 520, 0.045, 0.03);
+
+    if (result.opened.length > 8) {
+      sim.shake = Math.max(sim.shake, 0.18);
+      burstCrumbs(sim.playerX, 0.4, sim.playerZ, 8, '#ffd36a', 3.2, true);
+      banner.value = 'WIDE OPEN';
+      sim.bannerUntil = sim.elapsed + 0.7;
+    }
+
     return;
   }
 
@@ -735,8 +714,12 @@ function handleLanding() {
 
 /* world */
 
+import { clouds, skyTowers, skyIslands, sunChunks } from '../../libs/minesweeper-skyline';
+
+
 const skyGroup = shallowRef();
 const playerGroup = shallowRef();
+const playBannerGroup = shallowRef();
 const highlightMesh = shallowRef();
 const playerCamera = shallowRef();
 
@@ -748,6 +731,34 @@ function updateSky(elapsed) {
   }
 
   skyGroup.value.rotation.y = elapsed * 0.012;
+
+}
+
+function updatePlayBanner() {
+
+  const group = playBannerGroup.value;
+
+  if (!group) {
+    return;
+  }
+
+
+  group.position.set(sim.playerX, sim.playerY + 2.4, sim.playerZ);
+  group.rotation.y = digitYaw.value;
+
+}
+
+function setFog(near, far) {
+
+  const fog = playerCamera.value?.parent?.fog;
+
+  if (!fog) {
+    return;
+  }
+
+
+  fog.near = near;
+  fog.far = far;
 
 }
 
@@ -856,6 +867,7 @@ function updatePlayer(step, elapsed) {
       sim.playerVy = field.jumpSpeed;
       sim.leftGround = true;
       playBeep(280, 0.04, 0.018);
+      burstCrumbs(sim.playerX, 0.08, sim.playerZ, 5, '#c4b8a5', 1.4, false);
     }
 
   }
@@ -889,6 +901,17 @@ function updatePlayer(step, elapsed) {
   playerGroup.value.position.set(sim.playerX, sim.playerY + bob, sim.playerZ);
   playerGroup.value.rotation.y = sim.playerYaw;
   playerGroup.value.visible = true;
+
+  if (moving && sim.playerY <= 0 && phase.value === 'playing') {
+
+    sim.dustAcc += step;
+
+    if (sim.dustAcc > 0.11) {
+      sim.dustAcc = 0;
+      burstCrumbs(sim.playerX, 0.08, sim.playerZ, 2, '#c4b8a5', 1.1, false);
+    }
+
+  }
 
 }
 
@@ -1059,11 +1082,6 @@ function updateBoothCamera(step, elapsed) {
   digitYaw.value = camera.rotation.y;
 
 }
-
-
-/* audio */
-
-import { playBeep, closeAudioContext } from '../../libs/runned-over-audio';
 
 
 /* signs */
@@ -1257,6 +1275,8 @@ function resetSim() {
   clearTouchControls();
   sim.timeScale = 1;
   sim.fovKick = 0;
+  sim.dustAcc = 0;
+  sim.bannerUntil = 0;
   sim.elapsedPlay = 0;
   sim.timerRunning = false;
   sim.jumpQueued = false;
@@ -1286,6 +1306,12 @@ function finishRound(reason) {
   if (reason === 'lose') {
     burstCrumbs(sim.playerX, 0.8, sim.playerZ, 28, '#2a2a2a', 7.2, false);
     burstCrumbs(sim.playerX, 0.9, sim.playerZ, 14, '#ff6a3a', 8.4, true);
+
+    for (let index = 0; index < 8; index += 1) {
+      const angle = (index / 8) * Math.PI * 2;
+      burstCrumbs(sim.playerX + Math.cos(angle) * 0.85, 0.45, sim.playerZ + Math.sin(angle) * 0.85, 1, '#ff6a3a', 4.6, true);
+    }
+
     playBeep(90, 0.22, 0.05);
     playBeep(48, 0.34, 0.04);
   }
@@ -1302,6 +1328,7 @@ function finishRound(reason) {
     }
 
     burstCrumbs(sim.playerX, 0.6, sim.playerZ, 16, '#efe7d8', 3.4, false);
+    burstCrumbs(sim.playerX, 0.7, sim.playerZ, 10, '#ffd36a', 4.2, true);
     playBeep(520, 0.08, 0.03);
     playBeep(780, 0.1, 0.03);
 
@@ -1376,6 +1403,7 @@ function handleLoop({ delta, elapsed }) {
   if (phase.value !== 'playing') {
 
     sceneTint.value = '#6ea3b6';
+    setFog(16, 78);
     updateBoothCamera(raw, elapsed);
     hidePlayer();
 
@@ -1396,9 +1424,18 @@ function handleLoop({ delta, elapsed }) {
     clock.value = Math.floor(sim.elapsedPlay);
   }
 
+
+  const dusk = Math.min(0.45, sim.elapsedPlay * 0.006);
+  sceneTint.value = dusk > 0.08 ? '#7f8ea0' : '#6ea3b6';
+  setFog(14, 62);
   updateCamera(raw);
   updatePlayer(step, elapsed);
   updateHighlight();
+  updatePlayBanner();
+
+  if (phase.value === 'playing' && banner.value && elapsed > sim.bannerUntil) {
+    banner.value = '';
+  }
 
 }
 
@@ -1417,8 +1454,10 @@ async function handleStart(id) {
   sim.playerX = center.x;
   sim.playerZ = center.z;
   phase.value = 'playing';
-  banner.value = '';
-  sim.fovKick = 4;
+  banner.value = 'SWEEP IT';
+  sim.bannerUntil = sim.elapsed + 1.1;
+  sim.fovKick = 6;
+  burstCrumbs(sim.playerX, 0.2, sim.playerZ, 12, '#efe7d8', 3.2, false);
   playBeep(320, 0.06, 0.03);
   playBeep(520, 0.08, 0.03);
 
@@ -1430,7 +1469,6 @@ async function handleStart(id) {
     await lockPointer();
   }
   catch {
-    // Pointer lock can be denied; keyboard and touch still work.
   }
 
 }
@@ -1535,6 +1573,82 @@ function handleSurfaceClick() {
           />
 
         </tres-mesh>
+
+        <template v-for="tooth in edgeTeeth" :key="tooth.id">
+          <tres-mesh :position="tooth.position" :cast-shadow="true" :receive-shadow="true">
+
+            <tres-box-geometry :args="tooth.size" />
+
+            <tres-mesh-standard-material
+              :color="tooth.color"
+              :roughness="0.7"
+              :metalness="0.04"
+              :emissive="tooth.color === '#e07a2f' ? '#5a2208' : '#000000'"
+            />
+
+          </tres-mesh>
+        </template>
+
+        <template v-for="lamp in lamps" :key="lamp.id">
+          <tres-group
+            :position="[
+              lamp.x,
+              -0.04,
+              lamp.z,
+            ]">
+
+            <tres-mesh
+              :position="[
+                0,
+                1.05,
+                0,
+              ]"
+              :cast-shadow="true">
+
+              <tres-box-geometry
+                :args="[
+                  0.16,
+                  2.1,
+                  0.16,
+                ]"
+              />
+
+              <tres-mesh-standard-material
+                color="#2d2d2d"
+                :roughness="0.55"
+                :metalness="0.2"
+              />
+
+            </tres-mesh>
+
+            <tres-mesh
+              :position="[
+                0,
+                2.18,
+                0,
+              ]"
+              :cast-shadow="true">
+
+              <tres-box-geometry
+                :args="[
+                  0.42,
+                  0.22,
+                  0.42,
+                ]"
+              />
+
+              <tres-mesh-standard-material
+                color="#ffd27a"
+                emissive="#ffb347"
+                :emissive-intensity="1.4"
+                :roughness="0.35"
+                :metalness="0.05"
+              />
+
+            </tres-mesh>
+
+          </tres-group>
+        </template>
 
         <template v-if="board">
 
@@ -2012,7 +2126,107 @@ function handleSurfaceClick() {
           </tres-mesh>
         </template>
 
+        <template v-if="phase === 'playing' && bannerSign">
+          <tres-group ref="playBannerGroup" :visible="!!banner">
+
+            <tres-mesh>
+
+              <tres-box-geometry
+                :args="[
+                  2.4,
+                  0.56,
+                  0.1,
+                ]"
+              />
+
+              <tres-mesh-standard-material
+                color="#3a140e"
+                :roughness="0.7"
+                :metalness="0"
+              />
+
+            </tres-mesh>
+
+            <tres-mesh
+              :position="[
+                0,
+                0,
+                0.06,
+              ]">
+
+              <tres-plane-geometry
+                :args="[
+                  2.2,
+                  0.46,
+                ]"
+              />
+
+              <tres-mesh-basic-material
+                :map="bannerSign.texture"
+                :tone-mapped="false"
+              />
+
+            </tres-mesh>
+
+            <tres-mesh
+              :position="[
+                0,
+                0,
+                -0.06,
+              ]"
+              :rotation="[
+                0,
+                Math.PI,
+                0,
+              ]">
+
+              <tres-plane-geometry
+                :args="[
+                  2.2,
+                  0.46,
+                ]"
+              />
+
+              <tres-mesh-basic-material
+                :map="bannerSign.texture"
+                :tone-mapped="false"
+              />
+
+            </tres-mesh>
+
+          </tres-group>
+        </template>
+
         <tres-group ref="skyGroup">
+
+          <template v-for="island in skyIslands" :key="island.id">
+            <tres-mesh :position="island.position" :cast-shadow="true" :receive-shadow="true">
+
+              <tres-box-geometry :args="island.size" />
+
+              <tres-mesh-standard-material
+                :color="island.color"
+                :roughness="0.96"
+                :metalness="0"
+              />
+
+            </tres-mesh>
+          </template>
+
+          <template v-for="tower in skyTowers" :key="tower.id">
+            <tres-mesh :position="tower.position" :cast-shadow="true" :receive-shadow="true">
+
+              <tres-box-geometry :args="tower.size" />
+
+              <tres-mesh-standard-material
+                :color="tower.color"
+                :roughness="0.92"
+                :metalness="0.03"
+              />
+
+            </tres-mesh>
+          </template>
+
           <template v-for="cloud in clouds" :key="cloud.id">
             <tres-mesh :position="cloud.position">
 
@@ -2026,7 +2240,24 @@ function handleSurfaceClick() {
 
             </tres-mesh>
           </template>
+
         </tres-group>
+
+        <template v-for="chunk in sunChunks" :key="chunk.id">
+          <tres-mesh :position="chunk.position">
+
+            <tres-box-geometry :args="chunk.size" />
+
+            <tres-mesh-standard-material
+              color="#ffd36a"
+              emissive="#ffb020"
+              :emissive-intensity="1.8"
+              :roughness="0.4"
+              :metalness="0"
+            />
+
+          </tres-mesh>
+        </template>
 
         <template v-if="phase !== 'playing'">
           <tres-group

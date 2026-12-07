@@ -56,20 +56,42 @@ useJsonld(() => !flashCardData.value ? null : {
         {
           '@type': 'ListItem',
           'position': 1,
-          'name': 'Learning Center',
-          'item': 'https://khoshghadam.com/learning-center',
+          'name': 'Home',
+          'item': {
+            '@type': 'WebPage',
+            '@id': 'https://khoshghadam.com',
+            'name': 'Home',
+          },
         },
         {
           '@type': 'ListItem',
           'position': 2,
-          'name': 'Flash Cards',
-          'item': 'https://khoshghadam.com/flash-cards',
+          'name': 'Learning Center',
+          'item': {
+            '@type': 'WebPage',
+            '@id': 'https://khoshghadam.com/learning-center',
+            'name': 'Learning Center',
+          },
         },
         {
           '@type': 'ListItem',
           'position': 3,
+          'name': 'Flash Cards',
+          'item': {
+            '@type': 'WebPage',
+            '@id': 'https://khoshghadam.com/flash-cards',
+            'name': 'Flash Cards',
+          },
+        },
+        {
+          '@type': 'ListItem',
+          'position': 4,
           'name': flashCardData.value.name,
-          'item': `https://khoshghadam.com/flash-cards/${flashCardData.value.slug}`,
+          'item': {
+            '@type': 'WebPage',
+            '@id': `https://khoshghadam.com/flash-cards/${flashCardData.value.slug}`,
+            'name': flashCardData.value.name,
+          },
         },
       ],
     },

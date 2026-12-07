@@ -2,8 +2,8 @@
 
 /* responsibility */
 
-// Plays Last Lamp,
-// a turn-based night on a floating grid.
+// Plays a turn-based night
+// on a floating grid.
 
 
 /* page */
@@ -32,14 +32,32 @@ useJsonld({
         {
           '@type': 'ListItem',
           'position': 1,
-          'name': 'Minigames',
-          'item': 'https://khoshghadam.com/minigames',
+          'name': 'Home',
+          'item': {
+            '@type': 'WebPage',
+            '@id': 'https://khoshghadam.com',
+            'name': 'Home',
+          },
         },
         {
           '@type': 'ListItem',
           'position': 2,
+          'name': 'Minigames',
+          'item': {
+            '@type': 'WebPage',
+            '@id': 'https://khoshghadam.com/minigames',
+            'name': 'Minigames',
+          },
+        },
+        {
+          '@type': 'ListItem',
+          'position': 3,
           'name': 'Last Lamp',
-          'item': 'https://khoshghadam.com/minigames/last-lamp',
+          'item': {
+            '@type': 'WebPage',
+            '@id': 'https://khoshghadam.com/minigames/last-lamp',
+            'name': 'Last Lamp',
+          },
         },
       ],
     },
@@ -128,6 +146,7 @@ function handleKeydown(event) {
     return;
   }
 
+
   const col = board.value.player.col;
   const row = board.value.player.row;
 
@@ -212,16 +231,15 @@ function handleOrbitMove(event) {
 }
 
 function handleOrbitUp() {
-
   sim.dragging = false;
   sim.suppressClick = sim.moved;
-
 }
 
 function handleLampPointer(event) {
 
   event.preventDefault();
   event.stopPropagation();
+
   commit({
     type: 'plant',
   });
@@ -232,6 +250,7 @@ function handleTakePointer(event) {
 
   event.preventDefault();
   event.stopPropagation();
+
   commit({
     type: 'take',
   });
@@ -325,9 +344,6 @@ const boothAnchor = computed(() => {
 });
 
 
-rememberPose(board.value);
-
-
 function fieldOrigin(cols, rows) {
   return {
     x: -((cols - 1) * stride) / 2,
@@ -355,37 +371,30 @@ function poseOf(cell) {
 }
 
 function tileHeight(cell) {
-
-  const level = poseOf(cell);
-
-  if (level >= 2) {
+  if (poseOf(cell) >= 2) {
     return 0.14;
   }
-
-  if (level === 1) {
+  else if (poseOf(cell) === 1) {
     return 0.24;
   }
-
-  return 0.36;
-
+  else {
+    return 0.36;
+  }
 }
 
 function tileColor(cell) {
-
   if (cell.stair) {
     return '#efe7d8';
   }
-
-  if (poseOf(cell) >= 2) {
+  else if (poseOf(cell) >= 2) {
     return '#3a342c';
   }
-
-  if (poseOf(cell) === 1) {
+  else if (poseOf(cell) === 1) {
     return '#6d624f';
   }
-
-  return '#8ea0b0';
-
+  else {
+    return '#8ea0b0';
+  }
 }
 
 function formatTurns(value) {
@@ -399,8 +408,9 @@ function bestFor(id) {
   if (Number.isFinite(value) && value >= 0) {
     return value;
   }
-
-  return -1;
+  else {
+    return -1;
+  }
 
 }
 
@@ -411,30 +421,23 @@ function bestLine(id) {
   if (turns < 0) {
     return 'BEST ---';
   }
-
-  return `BEST ${formatTurns(turns)}`;
+  else {
+    return `BEST ${formatTurns(turns)}`;
+  }
 
 }
 
 function rememberPose(nextBoard) {
-
-  pose.value = radObjectify(
-    nextBoard.cells,
-    (cell) => cellId(cell.col, cell.row),
-    (cell) => cell.gone ? -1 : cell.sink,
-  );
-
+  pose.value = radObjectify(nextBoard.cells, (cell) => cellId(cell.col, cell.row), (cell) => cell.gone ? -1 : cell.sink);
 }
 
 function snapActor() {
-
   const place = cellPosition(board.value.player.col, board.value.player.row, board.value.cols, board.value.rows);
   sim.x = place.x;
   sim.z = place.z;
   sim.face = 0;
   sim.drop = 0;
   sim.dropping = false;
-
 }
 
 function handleTile(cell) {
@@ -498,15 +501,14 @@ async function commit(action) {
     playBeep(240, 0.05, 0.018);
   }
 
+
   busy.value = true;
   await radSleep(280);
   rememberPose(board.value);
 
   for (const spot of result.fallen) {
-
     const place = cellPosition(spot.col, spot.row, board.value.cols, board.value.rows);
     burstCrumbs(place.x, 0.2, place.z, 8, '#8d8273', 2.4, false);
-
   }
 
   if (result.kind === 'win') {
@@ -517,10 +519,14 @@ async function commit(action) {
     finishRound('lose');
   }
 
+
   await radSleep(180);
   busy.value = false;
 
 }
+
+
+rememberPose(board.value);
 
 
 /* world */
@@ -768,17 +774,15 @@ onMounted(() => {
 
 
 function signFor(id) {
-
   if (id === 'wick') {
     return wickSign.value;
   }
-
-  if (id === 'vigil') {
+  else if (id === 'vigil') {
     return vigilSign.value;
   }
-
-  return blackoutSign.value;
-
+  else {
+    return blackoutSign.value;
+  }
 }
 
 function paintChoice(sign, label, hot) {
@@ -804,9 +808,7 @@ function paintChoice(sign, label, hot) {
 }
 
 function paintBoardSign() {
-
   paintPanel(boardSign.value, '#1b1713', (ctx, canvas) => {
-
     ctx.fillStyle = '#ffe08a';
     ctx.font = '900 72px ui-sans-serif, system-ui';
     ctx.fillText('LAST LAMP', canvas.width / 2, 78);
@@ -821,9 +823,7 @@ function paintBoardSign() {
     ctx.fillStyle = '#8d8273';
     ctx.font = '700 22px ui-sans-serif, system-ui';
     ctx.fillText('Up runs toward the stair. F plants. R takes.', canvas.width / 2, 392);
-
   });
-
 }
 
 function paintBanner() {
@@ -985,7 +985,6 @@ function handleLoop({ delta, elapsed }) {
 /* handlers */
 
 function handleStart(id) {
-
   const picked = difficulties.find(it => it.id === id) || difficulties[0];
   difficultyId.value = picked.id;
   board.value = createBoard(picked);
@@ -1003,7 +1002,6 @@ function handleStart(id) {
   crumbs.value = [];
   playBeep(280, 0.06, 0.03);
   playBeep(180, 0.08, 0.03);
-
 }
 
 function handleReplay() {
@@ -1023,7 +1021,7 @@ function handleBackToLineup() {
   <window-base pito="game-controller" title="Last Lamp">
     <div class="relative h-full min-h-[28rem] overflow-hidden touch-none select-none overscroll-none" :style="{ backgroundColor: sceneTint }" @pointerdown="handleOrbitDown($event)" @pointermove="handleOrbitMove($event)" @pointerup="handleOrbitUp()" @pointercancel="handleOrbitUp()" @contextmenu.prevent>
 
-      <TresCanvas shadows :clear-color="sceneTint" class="absolute inset-0" @ready="handleReady($event)" @loop="handleLoop($event)">
+      <tres-canvas shadows :clear-color="sceneTint" class="absolute inset-0" @ready="handleReady($event)" @loop="handleLoop($event)">
 
         <tres-perspective-camera
           ref="playerCamera"
@@ -1102,149 +1100,154 @@ function handleBackToLineup() {
         </tres-mesh>
 
         <template v-for="cell in board.cells" :key="cellId(cell.col, cell.row)">
-          <tres-group
-            v-if="poseOf(cell) >= 0"
-            :position="[
-              cellPosition(cell.col, cell.row, board.cols, board.rows).x,
-              0,
-              cellPosition(cell.col, cell.row, board.cols, board.rows).z,
-            ]"
-            @click="handleTile(cell)">
-
-            <tres-mesh
+          <template v-if="poseOf(cell) >= 0">
+            <tres-group
               :position="[
+                cellPosition(cell.col, cell.row, board.cols, board.rows).x,
                 0,
-                tileHeight(cell) / 2,
-                0,
+                cellPosition(cell.col, cell.row, board.cols, board.rows).z,
               ]"
-              :scale="[
-                1,
-                tileHeight(cell),
-                1,
-              ]"
-              :cast-shadow="true"
-              :receive-shadow="true">
+              @click="handleTile(cell)">
 
-              <tres-box-geometry
-                :args="[
-                  field.cell,
+              <tres-mesh
+                :position="[
+                  0,
+                  tileHeight(cell) / 2,
+                  0,
+                ]"
+                :scale="[
                   1,
-                  field.cell,
+                  tileHeight(cell),
+                  1,
                 ]"
-              />
-
-              <tres-mesh-standard-material
-                :color="tileColor(cell)"
-                :emissive="cell.stair ? '#5a4a32' : '#000000'"
-                :emissive-intensity="cell.stair ? 0.35 : 0"
-                :roughness="0.86"
-                :metalness="0.02"
-              />
-
-            </tres-mesh>
-
-            <template v-if="cell.stair">
-              <tres-mesh
-                :position="[
-                  0,
-                  tileHeight(cell) + 0.08,
-                  0.18,
-                ]"
-                :cast-shadow="true">
+                :cast-shadow="true"
+                :receive-shadow="true">
 
                 <tres-box-geometry
                   :args="[
-                    0.86,
-                    0.12,
-                    0.28,
+                    field.cell,
+                    1,
+                    field.cell,
                   ]"
                 />
 
                 <tres-mesh-standard-material
-                  color="#efe7d8"
-                  :roughness="0.7"
+                  :color="tileColor(cell)"
+                  :emissive="cell.stair ? '#5a4a32' : '#000000'"
+                  :emissive-intensity="cell.stair ? 0.35 : 0"
+                  :roughness="0.86"
+                  :metalness="0.02"
                 />
 
               </tres-mesh>
 
-              <tres-mesh
-                :position="[
-                  0,
-                  tileHeight(cell) + 0.2,
-                  -0.02,
-                ]"
-                :cast-shadow="true">
+              <template v-if="cell.stair">
 
-                <tres-box-geometry
-                  :args="[
-                    0.64,
-                    0.12,
-                    0.28,
-                  ]"
-                />
-
-                <tres-mesh-standard-material
-                  color="#fff6d0"
-                  emissive="#ffd36a"
-                  :emissive-intensity="0.45"
-                  :roughness="0.55"
-                />
-
-              </tres-mesh>
-            </template>
-
-            <template v-if="cell.lamp">
-              <tres-mesh
-                :position="[
-                  0,
-                  tileHeight(cell) + 0.42,
-                  0,
-                ]"
-                :cast-shadow="true">
-
-                <tres-box-geometry
-                  :args="[
-                    0.1,
-                    0.84,
-                    0.1,
-                  ]"
-                />
-
-                <tres-mesh-standard-material
-                  color="#2d2d2d"
-                  :roughness="0.55"
-                  :metalness="0.2"
-                />
-
-              </tres-mesh>
-
-              <tres-mesh
-                :position="[
-                  0,
-                  tileHeight(cell) + 0.92,
-                  0,
-                ]"
-                :cast-shadow="true">
-
-                <tres-box-geometry
-                  :args="[
-                    0.36,
+                <tres-mesh
+                  :position="[
+                    0,
+                    tileHeight(cell) + 0.08,
                     0.18,
-                    0.36,
                   ]"
-                />
+                  :cast-shadow="true">
 
-                <tres-mesh-standard-material
-                  color="#ffd27a"
-                  emissive="#ffb347"
-                  :emissive-intensity="1.6"
-                  :roughness="0.35"
-                />
+                  <tres-box-geometry
+                    :args="[
+                      0.86,
+                      0.12,
+                      0.28,
+                    ]"
+                  />
 
-              </tres-mesh>
-            </template>
+                  <tres-mesh-standard-material
+                    color="#efe7d8"
+                    :roughness="0.7"
+                  />
 
-          </tres-group>
+                </tres-mesh>
+
+                <tres-mesh
+                  :position="[
+                    0,
+                    tileHeight(cell) + 0.2,
+                    -0.02,
+                  ]"
+                  :cast-shadow="true">
+
+                  <tres-box-geometry
+                    :args="[
+                      0.64,
+                      0.12,
+                      0.28,
+                    ]"
+                  />
+
+                  <tres-mesh-standard-material
+                    color="#fff6d0"
+                    emissive="#ffd36a"
+                    :emissive-intensity="0.45"
+                    :roughness="0.55"
+                  />
+
+                </tres-mesh>
+
+              </template>
+
+              <template v-if="cell.lamp">
+
+                <tres-mesh
+                  :position="[
+                    0,
+                    tileHeight(cell) + 0.42,
+                    0,
+                  ]"
+                  :cast-shadow="true">
+
+                  <tres-box-geometry
+                    :args="[
+                      0.1,
+                      0.84,
+                      0.1,
+                    ]"
+                  />
+
+                  <tres-mesh-standard-material
+                    color="#2d2d2d"
+                    :roughness="0.55"
+                    :metalness="0.2"
+                  />
+
+                </tres-mesh>
+
+                <tres-mesh
+                  :position="[
+                    0,
+                    tileHeight(cell) + 0.92,
+                    0,
+                  ]"
+                  :cast-shadow="true">
+
+                  <tres-box-geometry
+                    :args="[
+                      0.36,
+                      0.18,
+                      0.36,
+                    ]"
+                  />
+
+                  <tres-mesh-standard-material
+                    color="#ffd27a"
+                    emissive="#ffb347"
+                    :emissive-intensity="1.6"
+                    :roughness="0.35"
+                  />
+
+                </tres-mesh>
+
+              </template>
+
+            </tres-group>
+          </template>
         </template>
 
         <template v-for="step in legalSteps" :key="step.id">
@@ -1567,6 +1570,7 @@ function handleBackToLineup() {
             ]">
 
             <template v-if="boardSign">
+
               <tres-mesh
                 :position="[
                   0,
@@ -1610,6 +1614,7 @@ function handleBackToLineup() {
                 />
 
               </tres-mesh>
+
             </template>
 
             <template v-if="banner && bannerSign && phase === 'over'">
@@ -1637,64 +1642,66 @@ function handleBackToLineup() {
 
             <template v-if="phase === 'menu'">
               <template v-for="(choice, index) in difficulties" :key="choice.id">
-                <tres-group
-                  v-if="signFor(choice.id)"
-                  :position="[
-                    0,
-                    1.9 - index * 0.7,
-                    0.55,
-                  ]"
-                  :scale="hoveredWorldButton === choice.id ? 1.06 : 1"
-                  @click="handleStart(choice.id)"
-                  @pointerdown="handleWorldButtonEnter(choice.id)"
-                  @pointerenter="handleWorldButtonEnter(choice.id)"
-                  @pointerleave="handleWorldButtonLeave(choice.id)"
-                  @pointerup="handleWorldButtonLeave(choice.id)">
-
-                  <tres-mesh :cast-shadow="true">
-
-                    <tres-box-geometry
-                      :args="[
-                        2.5,
-                        0.56,
-                        0.2,
-                      ]"
-                    />
-
-                    <tres-mesh-standard-material
-                      :color="hoveredWorldButton === choice.id ? '#3d8a3a' : '#2c5f2a'"
-                      :emissive="hoveredWorldButton === choice.id ? '#1d4a1c' : '#0d220c'"
-                      :roughness="0.55"
-                    />
-
-                  </tres-mesh>
-
-                  <tres-mesh
+                <template v-if="signFor(choice.id)">
+                  <tres-group
                     :position="[
                       0,
-                      0,
-                      0.12,
-                    ]">
+                      1.9 - index * 0.7,
+                      0.55,
+                    ]"
+                    :scale="hoveredWorldButton === choice.id ? 1.06 : 1"
+                    @click="handleStart(choice.id)"
+                    @pointerdown="handleWorldButtonEnter(choice.id)"
+                    @pointerenter="handleWorldButtonEnter(choice.id)"
+                    @pointerleave="handleWorldButtonLeave(choice.id)"
+                    @pointerup="handleWorldButtonLeave(choice.id)">
 
-                    <tres-plane-geometry
-                      :args="[
-                        2.35,
-                        0.46,
-                      ]"
-                    />
+                    <tres-mesh :cast-shadow="true">
 
-                    <tres-mesh-basic-material
-                      :map="signFor(choice.id).texture"
-                      :tone-mapped="false"
-                    />
+                      <tres-box-geometry
+                        :args="[
+                          2.5,
+                          0.56,
+                          0.2,
+                        ]"
+                      />
 
-                  </tres-mesh>
+                      <tres-mesh-standard-material
+                        :color="hoveredWorldButton === choice.id ? '#3d8a3a' : '#2c5f2a'"
+                        :emissive="hoveredWorldButton === choice.id ? '#1d4a1c' : '#0d220c'"
+                        :roughness="0.55"
+                      />
 
-                </tres-group>
+                    </tres-mesh>
+
+                    <tres-mesh
+                      :position="[
+                        0,
+                        0,
+                        0.12,
+                      ]">
+
+                      <tres-plane-geometry
+                        :args="[
+                          2.35,
+                          0.46,
+                        ]"
+                      />
+
+                      <tres-mesh-basic-material
+                        :map="signFor(choice.id).texture"
+                        :tone-mapped="false"
+                      />
+
+                    </tres-mesh>
+
+                  </tres-group>
+                </template>
               </template>
             </template>
 
             <template v-if="phase === 'over' && againSign && backSign">
+
               <tres-group
                 :position="[
                   0,
@@ -1802,18 +1809,17 @@ function handleBackToLineup() {
                 </tres-mesh>
 
               </tres-group>
+
             </template>
 
           </tres-group>
         </template>
 
-      </TresCanvas>
+      </tres-canvas>
 
       <div
         class="absolute inset-0 pointer-events-none"
-        :style="{
-          boxShadow: `inset 0 0 140px rgb(0 0 0 / ${vignette}), inset 0 0 0 9999px rgb(${flashColor} / ${flashOpacity})`,
-        }"
+        :style="{ boxShadow: `inset 0 0 140px rgb(0 0 0 / ${vignette}), inset 0 0 0 9999px rgb(${flashColor} / ${flashOpacity})` }"
       />
 
       <template v-if="phase !== 'menu'">
@@ -1831,6 +1837,7 @@ function handleBackToLineup() {
       </template>
 
       <template v-if="phase === 'playing' && isTouchPlay">
+
         <button type="button" class="absolute bottom-[max(1.5rem,env(safe-area-inset-bottom))] left-1/2 z-10 size-16 -translate-x-[120%] rounded-full border-2 border-[#e07a2f] bg-[#efe7d8]/95 text-[10px] font-black tracking-[0.14em] text-[#1b1713]" @pointerdown="handleLampPointer($event)">
           LAMP
         </button>
@@ -1838,6 +1845,7 @@ function handleBackToLineup() {
         <button type="button" class="absolute bottom-[max(1.5rem,env(safe-area-inset-bottom))] left-1/2 z-10 size-16 translate-x-[20%] rounded-full border-2 border-[#efe7d8]/80 bg-[#1b1713]/90 text-[10px] font-black tracking-[0.14em] text-[#ffe08a]" @pointerdown="handleTakePointer($event)">
           TAKE
         </button>
+
       </template>
 
     </div>

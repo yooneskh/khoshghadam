@@ -25,19 +25,48 @@ useSeoMeta({
 
 useJsonld({
   '@context': 'https://schema.org',
-  '@type': 'ProfilePage',
-  'name': 'Who Am I? Yoones Resume',
-  'url': 'https://khoshghadam.com/who-am-i',
-  'mainEntity': {
-    '@type': 'Person',
-    'name': 'Yoones Khoshghadam',
-    'jobTitle': 'FullStack Platform Developer',
-    'url': 'https://khoshghadam.com',
-    'sameAs': [
-      'https://github.com/yooneskh',
-      'https://twitter.com/yooneskh',
-    ],
-  },
+  '@graph': [
+    {
+      '@type': 'BreadcrumbList',
+      'itemListElement': [
+        {
+          '@type': 'ListItem',
+          'position': 1,
+          'name': 'Home',
+          'item': {
+            '@type': 'WebPage',
+            '@id': 'https://khoshghadam.com',
+            'name': 'Home',
+          },
+        },
+        {
+          '@type': 'ListItem',
+          'position': 2,
+          'name': 'Who Am I?',
+          'item': {
+            '@type': 'WebPage',
+            '@id': 'https://khoshghadam.com/who-am-i',
+            'name': 'Who Am I?',
+          },
+        },
+      ],
+    },
+    {
+      '@type': 'ProfilePage',
+      'name': 'Who Am I? Yoones Resume',
+      'url': 'https://khoshghadam.com/who-am-i',
+      'mainEntity': {
+        '@type': 'Person',
+        'name': 'Yoones Khoshghadam',
+        'jobTitle': 'FullStack Platform Developer',
+        'url': 'https://khoshghadam.com',
+        'sameAs': [
+          'https://github.com/yooneskh',
+          'https://twitter.com/yooneskh',
+        ],
+      },
+    },
+  ],
 });
 
 </script>

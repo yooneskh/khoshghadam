@@ -32,8 +32,22 @@ useJsonld({
         {
           '@type': 'ListItem',
           'position': 1,
+          'name': 'Home',
+          'item': {
+            '@type': 'WebPage',
+            '@id': 'https://khoshghadam.com',
+            'name': 'Home',
+          },
+        },
+        {
+          '@type': 'ListItem',
+          'position': 2,
           'name': 'Minigames',
-          'item': 'https://khoshghadam.com/minigames',
+          'item': {
+            '@type': 'WebPage',
+            '@id': 'https://khoshghadam.com/minigames',
+            'name': 'Minigames',
+          },
         },
       ],
     },

@@ -32,14 +32,32 @@ useJsonld({
         {
           '@type': 'ListItem',
           'position': 1,
-          'name': 'Minigames',
-          'item': 'https://khoshghadam.com/minigames',
+          'name': 'Home',
+          'item': {
+            '@type': 'WebPage',
+            '@id': 'https://khoshghadam.com',
+            'name': 'Home',
+          },
         },
         {
           '@type': 'ListItem',
           'position': 2,
+          'name': 'Minigames',
+          'item': {
+            '@type': 'WebPage',
+            '@id': 'https://khoshghadam.com/minigames',
+            'name': 'Minigames',
+          },
+        },
+        {
+          '@type': 'ListItem',
+          'position': 3,
           'name': 'Minesweeper',
-          'item': 'https://khoshghadam.com/minigames/minesweeper',
+          'item': {
+            '@type': 'WebPage',
+            '@id': 'https://khoshghadam.com/minigames/minesweeper',
+            'name': 'Minesweeper',
+          },
         },
       ],
     },
@@ -468,9 +486,9 @@ function handleSurfacePointerDown(event) {
 
 /* field */
 
-import { difficulties, createBoard, cellAt, reveal, chord, toggleFlag } from '../../libs/minesweeper-rules';
+import { cellAt, reveal, chord, toggleFlag } from '../../libs/minesweeper-rules';
 import { buildLamps, buildTeeth } from '../../libs/minesweeper-rim';
-import { playBeep, closeAudioContext } from '../../libs/runned-over-audio';
+import { playBeep } from '../../libs/runned-over-audio';
 
 
 const board = ref(null);
@@ -688,6 +706,7 @@ function handleLanding() {
   }
 
   if (result.kind === 'open') {
+
     playBeep(result.opened.length > 8 ? 680 : 520, 0.045, 0.03);
 
     if (result.opened.length > 8) {
@@ -698,6 +717,7 @@ function handleLanding() {
     }
 
     return;
+
   }
 
   if (result.kind === 'win') {
@@ -1304,6 +1324,7 @@ function finishRound(reason) {
 
 
   if (reason === 'lose') {
+
     burstCrumbs(sim.playerX, 0.8, sim.playerZ, 28, '#2a2a2a', 7.2, false);
     burstCrumbs(sim.playerX, 0.9, sim.playerZ, 14, '#ff6a3a', 8.4, true);
 
@@ -1314,6 +1335,7 @@ function finishRound(reason) {
 
     playBeep(90, 0.22, 0.05);
     playBeep(48, 0.34, 0.04);
+
   }
   else {
 
@@ -1342,6 +1364,9 @@ function finishRound(reason) {
 
 
 /* loop */
+
+import { closeAudioContext } from '../../libs/runned-over-audio';
+
 
 onBeforeUnmount(() => {
 
@@ -1442,6 +1467,9 @@ function handleLoop({ delta, elapsed }) {
 
 /* handlers */
 
+import { difficulties, createBoard } from '../../libs/minesweeper-rules';
+
+
 async function handleStart(id) {
 
   const picked = difficulties.find(it => it.id === id) || difficulties[0];
@@ -1496,7 +1524,7 @@ function handleSurfaceClick() {
   <window-base pito="game-controller" title="Minesweeper">
     <div ref="gameSurfaceEl" class="relative h-full min-h-[28rem] overflow-hidden touch-none select-none overscroll-none" :style="{ backgroundColor: sceneTint }" @click="handleSurfaceClick()" @pointerdown="handleSurfacePointerDown($event)" @contextmenu.prevent>
 
-      <TresCanvas shadows :clear-color="sceneTint" class="absolute inset-0" @ready="handleReady($event)" @loop="handleLoop($event)">
+      <tres-canvas shadows :clear-color="sceneTint" class="absolute inset-0" @ready="handleReady($event)" @loop="handleLoop($event)">
 
         <tres-perspective-camera
           ref="playerCamera"
@@ -2532,13 +2560,11 @@ function handleSurfaceClick() {
           </tres-group>
         </template>
 
-      </TresCanvas>
+      </tres-canvas>
 
       <div
         class="absolute inset-0 pointer-events-none"
-        :style="{
-          boxShadow: `inset 0 0 140px rgb(0 0 0 / ${vignette}), inset 0 0 0 9999px rgb(${flashColor} / ${flashOpacity})`,
-        }"
+        :style="{ boxShadow: `inset 0 0 140px rgb(0 0 0 / ${vignette}), inset 0 0 0 9999px rgb(${flashColor} / ${flashOpacity})` }"
       />
 
       <template v-if="phase !== 'menu'">
@@ -2590,9 +2616,7 @@ function handleSurfaceClick() {
             }">
             <div
               class="absolute left-1/2 top-1/2 size-11 rounded-full border border-[#e07a2f] bg-[#efe7d8]/95"
-              :style="{
-                transform: `translate(calc(-50% + ${moveStick.knobX}px), calc(-50% + ${moveStick.knobY}px))`,
-              }"
+              :style="{ transform: `translate(calc(-50% + ${moveStick.knobX}px), calc(-50% + ${moveStick.knobY}px))` }"
             />
           </div>
         </template>
@@ -2618,9 +2642,7 @@ function handleSurfaceClick() {
             }">
             <div
               class="absolute left-1/2 top-1/2 size-11 rounded-full border border-[#efe7d8]/80 bg-[#e07a2f]/90"
-              :style="{
-                transform: `translate(calc(-50% + ${lookStick.knobX}px), calc(-50% + ${lookStick.knobY}px))`,
-              }"
+              :style="{ transform: `translate(calc(-50% + ${lookStick.knobX}px), calc(-50% + ${lookStick.knobY}px))` }"
             />
           </div>
         </template>

@@ -25,10 +25,39 @@ useSeoMeta({
 
 useJsonld({
   '@context': 'https://schema.org',
-  '@type': 'WebPage',
-  'name': 'Privacy Policy - Slack Quick Reply',
-  'description': 'Privacy policy for Slack Quick Reply, a Chrome extension that quotes Slack messages into the composer without collecting personal information.',
-  'url': 'https://khoshghadam.com/slack-quick-reply/privacy-policy',
+  '@graph': [
+    {
+      '@type': 'BreadcrumbList',
+      'itemListElement': [
+        {
+          '@type': 'ListItem',
+          'position': 1,
+          'name': 'Home',
+          'item': {
+            '@type': 'WebPage',
+            '@id': 'https://khoshghadam.com',
+            'name': 'Home',
+          },
+        },
+        {
+          '@type': 'ListItem',
+          'position': 2,
+          'name': 'Privacy Policy',
+          'item': {
+            '@type': 'WebPage',
+            '@id': 'https://khoshghadam.com/slack-quick-reply/privacy-policy',
+            'name': 'Privacy Policy',
+          },
+        },
+      ],
+    },
+    {
+      '@type': 'WebPage',
+      'name': 'Privacy Policy - Slack Quick Reply',
+      'description': 'Privacy policy for Slack Quick Reply, a Chrome extension that quotes Slack messages into the composer without collecting personal information.',
+      'url': 'https://khoshghadam.com/slack-quick-reply/privacy-policy',
+    },
+  ],
 });
 
 </script>

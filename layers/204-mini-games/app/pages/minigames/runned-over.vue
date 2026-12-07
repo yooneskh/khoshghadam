@@ -2,8 +2,8 @@
 
 /* responsibility */
 
-// Runs the Runned Over minigame,
-// a 3D dodge game on a floating platform.
+// Plays a dodge game
+// on a sky platform.
 
 
 /* page */
@@ -32,14 +32,32 @@ useJsonld({
         {
           '@type': 'ListItem',
           'position': 1,
-          'name': 'Minigames',
-          'item': 'https://khoshghadam.com/minigames',
+          'name': 'Home',
+          'item': {
+            '@type': 'WebPage',
+            '@id': 'https://khoshghadam.com',
+            'name': 'Home',
+          },
         },
         {
           '@type': 'ListItem',
           'position': 2,
+          'name': 'Minigames',
+          'item': {
+            '@type': 'WebPage',
+            '@id': 'https://khoshghadam.com/minigames',
+            'name': 'Minigames',
+          },
+        },
+        {
+          '@type': 'ListItem',
+          'position': 3,
           'name': 'Runned Over',
-          'item': 'https://khoshghadam.com/minigames/runned-over',
+          'item': {
+            '@type': 'WebPage',
+            '@id': 'https://khoshghadam.com/minigames/runned-over',
+            'name': 'Runned Over',
+          },
         },
       ],
     },
@@ -1308,7 +1326,7 @@ function handleSurfaceClick() {
   <window-base pito="game-controller" title="Runned Over">
     <div ref="gameSurfaceEl" class="relative h-full min-h-[28rem] overflow-hidden touch-none select-none overscroll-none" :style="{ backgroundColor: sceneTint }" @click="handleSurfaceClick()">
 
-      <TresCanvas shadows :clear-color="sceneTint" class="absolute inset-0" @ready="handleReady($event)" @loop="handleLoop($event)">
+      <tres-canvas shadows :clear-color="sceneTint" class="absolute inset-0" @ready="handleReady($event)" @loop="handleLoop($event)">
 
         <tres-perspective-camera
           ref="playerCamera"
@@ -1507,8 +1525,8 @@ function handleSurfaceClick() {
 
               <tres-mesh-standard-material
                 color="#ffd27a"
-                :emissive="'#ffb347'"
-                :emissiveIntensity="1.4"
+                emissive="#ffb347"
+                :emissive-intensity="1.4"
                 :roughness="0.35"
                 :metalness="0.05"
               />
@@ -1610,8 +1628,8 @@ function handleSurfaceClick() {
 
             <tres-mesh-standard-material
               color="#7fe7ff"
-              :emissive="'#3ad4ff'"
-              :emissiveIntensity="1.6"
+              emissive="#3ad4ff"
+              :emissive-intensity="1.6"
               :roughness="0.2"
               :metalness="0"
             />
@@ -1635,8 +1653,8 @@ function handleSurfaceClick() {
 
             <tres-mesh-standard-material
               color="#7fe7ff"
-              :emissive="'#3ad4ff'"
-              :emissiveIntensity="1.6"
+              emissive="#3ad4ff"
+              :emissive-intensity="1.6"
               :roughness="0.2"
               :metalness="0"
             />
@@ -1755,8 +1773,8 @@ function handleSurfaceClick() {
 
               <tres-mesh-standard-material
                 color="#ffe08a"
-                :emissive="'#ffc14d'"
-                :emissiveIntensity="2"
+                emissive="#ffc14d"
+                :emissive-intensity="2"
                 :roughness="0.3"
                 :metalness="0"
               />
@@ -1780,8 +1798,8 @@ function handleSurfaceClick() {
 
               <tres-mesh-standard-material
                 color="#ffe08a"
-                :emissive="'#ffc14d'"
-                :emissiveIntensity="2"
+                emissive="#ffc14d"
+                :emissive-intensity="2"
                 :roughness="0.3"
                 :metalness="0"
               />
@@ -1805,8 +1823,8 @@ function handleSurfaceClick() {
 
               <tres-mesh-standard-material
                 color="#ff4d3a"
-                :emissive="'#ff2a1a'"
-                :emissiveIntensity="1.5"
+                emissive="#ff2a1a"
+                :emissive-intensity="1.5"
                 :roughness="0.35"
                 :metalness="0"
               />
@@ -1830,8 +1848,8 @@ function handleSurfaceClick() {
 
               <tres-mesh-standard-material
                 color="#ff4d3a"
-                :emissive="'#ff2a1a'"
-                :emissiveIntensity="1.5"
+                emissive="#ff2a1a"
+                :emissive-intensity="1.5"
                 :roughness="0.35"
                 :metalness="0"
               />
@@ -1903,7 +1921,7 @@ function handleSurfaceClick() {
             <tres-mesh-standard-material
               :color="crumb.color"
               :emissive="crumb.spark ? crumb.color : '#000000'"
-              :emissiveIntensity="crumb.spark ? 1.8 : 0"
+              :emissive-intensity="crumb.spark ? 1.8 : 0"
               :roughness="0.55"
               :metalness="0.05"
             />
@@ -1964,8 +1982,8 @@ function handleSurfaceClick() {
 
             <tres-mesh-standard-material
               color="#ffd36a"
-              :emissive="'#ffb020'"
-              :emissiveIntensity="1.8"
+              emissive="#ffb020"
+              :emissive-intensity="1.8"
               :roughness="0.4"
               :metalness="0"
             />
@@ -2674,7 +2692,7 @@ function handleSurfaceClick() {
 
         </tres-group>
 
-      </TresCanvas>
+      </tres-canvas>
 
       <div
         class="absolute inset-0 pointer-events-none"

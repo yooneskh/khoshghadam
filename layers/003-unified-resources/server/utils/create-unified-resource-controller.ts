@@ -74,6 +74,7 @@ export interface UnifiedResourceController<T> {
 
 import { type, Type } from 'arktype';
 import { ensureCollectionIndexes } from '../libs/ensure-collection-indexes';
+import { normalizeDocumentIds } from '../libs/normalize-document-ids';
 
 
 type PopulateNode = {
@@ -224,7 +225,11 @@ export function createUnifiedResourceController<T extends object>(props: { resou
 
 
       if (!document) {
-        throw new Error('document not found');
+        throw createError({
+          statusCode: 404,
+          statusMessage: 'document not found',
+          message: 'document not found',
+        });
       }
 
 
@@ -257,7 +262,11 @@ export function createUnifiedResourceController<T extends object>(props: { resou
       const validatedDocument = props.type(document);
 
       if (validatedDocument instanceof type.errors) {
-        throw new Error(`document is invalid: ${validatedDocument.summary}`);
+        throw createError({
+          statusCode: 400,
+          statusMessage: 'document is invalid',
+          message: `document is invalid: ${validatedDocument.summary}`,
+        });
       }
 
 
@@ -281,7 +290,11 @@ export function createUnifiedResourceController<T extends object>(props: { resou
 
 
       if (!document) {
-        throw new Error('document not found');
+        throw createError({
+          statusCode: 404,
+          statusMessage: 'document not found',
+          message: 'document not found',
+        });
       }
 
 
@@ -298,7 +311,11 @@ export function createUnifiedResourceController<T extends object>(props: { resou
       const validatedDocument = props.type(updatedDocument);
 
       if (validatedDocument instanceof type.errors) {
-        throw new Error(`document is invalid: ${validatedDocument.summary}`);
+        throw createError({
+          statusCode: 400,
+          statusMessage: 'document is invalid',
+          message: `document is invalid: ${validatedDocument.summary}`,
+        });
       }
 
 
@@ -349,7 +366,11 @@ export function createUnifiedResourceController<T extends object>(props: { resou
 
 
       if (!document) {
-        throw new Error('document not found');
+        throw createError({
+          statusCode: 404,
+          statusMessage: 'document not found',
+          message: 'document not found',
+        });
       }
 
 
@@ -367,7 +388,11 @@ export function createUnifiedResourceController<T extends object>(props: { resou
 
 
       if (!document) {
-        throw new Error('document not found');
+        throw createError({
+          statusCode: 404,
+          statusMessage: 'document not found',
+          message: 'document not found',
+        });
       }
 
 
@@ -390,38 +415,6 @@ function selectToProjection(select?: string[]) {
   else {
     return radZipToObject(select, 1) as any;
   }
-}
-
-function normalizeDocumentIds(value: any) {
-
-  if (!value || typeof value !== 'object') {
-    return;
-  }
-
-
-  if (Array.isArray(value)) {
-    for (const item of value) {
-
-      if (!item || typeof item !== 'object') {
-        continue;
-      }
-
-
-      if (!('_id' in item)) {
-        item._id = generateUuid();
-      }
-
-
-      normalizeDocumentIds(item);
-
-    }
-  }
-  else {
-    for (const key in value) {
-      normalizeDocumentIds(value[key]);
-    }
-  }
-
 }
 
 function buildPopulateIndex(populate: Record<string, string[]>): PopulateIndex {

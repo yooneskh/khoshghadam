@@ -82,7 +82,7 @@ function handleClose() {
 
 
 <template>
-  <u-modal :ui="{ content: 'max-w-5xl' }" scrollable @update:open="!$event && emit('close')">
+  <u-modal :ui="{ content: 'max-w-360' }" scrollable @update:open="!$event && emit('close')">
     <template #content>
       <un-card
         icon="lucide:bookmark"

@@ -132,13 +132,13 @@ function handleFilterClear(column) {
 
 }
 
-function getResourceRowId(row, index) {
-  return String(row._id ?? index);
-}
-
 function handleFiltersClear() {
   filters.value = {};
   currentPage.value = 1;
+}
+
+function getResourceRowId(row, index) {
+  return String(row._id ?? index);
 }
 
 function getFilterLabel(item) {
@@ -242,7 +242,7 @@ defineExpose({
               variant="subtle"
               size="xs"
               icon="lucide:arrow-up-down"
-              :aria-label="`Sort ${column.accessorKey} descending`"
+              :aria-label="`Sort ${column.header} descending`"
               @click="handleSort(column.accessorKey)"
             />
           </template>
@@ -253,7 +253,7 @@ defineExpose({
               color="primary"
               size="xs"
               icon="lucide:arrow-down"
-              :aria-label="`Sort ${column.accessorKey} ascending`"
+              :aria-label="`Sort ${column.header} ascending`"
               @click="handleSort(column.accessorKey)"
             />
           </template>
@@ -264,7 +264,7 @@ defineExpose({
               color="primary"
               size="xs"
               icon="lucide:arrow-up"
-              :aria-label="`Clear ${column.accessorKey} sorting`"
+              :aria-label="`Clear ${column.header} sorting`"
               @click="handleSort(column.accessorKey)"
             />
           </template>

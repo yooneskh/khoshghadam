@@ -17,7 +17,7 @@ export function useResourceMeta(args: { resource: MaybeRefOrGetter<string> }) {
   });
 
 
-  const schema = computedAsync(async () => {
+  const schema = computedAsync<any>(async () => {
 
     if (!resourcePath.value) {
       return [];
@@ -42,7 +42,7 @@ export function useResourceMeta(args: { resource: MaybeRefOrGetter<string> }) {
     return [
       ...radSelect(meta.value, it => ({
         accessorKey: it.key,
-        header: radTitle(it.key),
+        header: it.title ?? radTitle(it.key),
         resource: it.resource,
         width: it.width,
         cellClass: it.cellClass,
@@ -55,11 +55,13 @@ export function useResourceMeta(args: { resource: MaybeRefOrGetter<string> }) {
         accessorKey: 'createdAt',
         header: 'Created',
         type: 'date',
+        cellClass: 'inline-block ltr tabular-nums tracking-[-0.1em]!',
       },
       {
         accessorKey: 'updatedAt',
         header: 'Updated',
         type: 'date',
+        cellClass: 'inline-block ltr tabular-nums tracking-[-0.1em]!',
       },
     ];
   });
@@ -78,7 +80,7 @@ function convertMetaToField(meta: any) {
   const field: any = {
     key: meta.key,
     identifier: 'input',
-    label: radTitle(meta.key),
+    label: meta.title ?? radTitle(meta.key),
     width: meta.width,
   };
 
@@ -86,6 +88,7 @@ function convertMetaToField(meta: any) {
   if (meta.if) {
     field.if = meta.if;
   }
+
 
   if (meta.resource === 'media') {
     field.identifier = 'media';

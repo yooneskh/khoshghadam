@@ -26,6 +26,16 @@ function escapeRegularExpression(value: string) {
   return value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 }
 
+function assertPlainFieldPath(key: string) {
+  if (!/^[A-Za-z_][A-Za-z0-9_]*(\.[A-Za-z_][A-Za-z0-9_]*)*$/.test(key)) {
+    throw createError({
+      statusCode: 400,
+      statusMessage: 'query field is invalid',
+      message: 'query field is invalid',
+    });
+  }
+}
+
 export function extractFilterFromEvent(event: H3Event): Record<string, any> | undefined {
 
   const filter = getQuery(event)?.filter ?? '';
@@ -37,6 +47,9 @@ export function extractFilterFromEvent(event: H3Event): Record<string, any> | un
   return String(filter).split(',').map(it => it.split(':')).reduce((acc, it) => {
 
     const key = it[0] as string;
+
+    assertPlainFieldPath(key);
+
     const hasOperator = it.length >= 3;
     const operator = hasOperator ? it[1] : 'is';
     const rawValue = hasOperator ? it.slice(2).join(':') : it[1] as string;
@@ -176,7 +189,13 @@ export function extractSelectFromEvent(event: H3Event): string[] | undefined {
     return undefined;
   }
 
-  return radSift(String(select).split(',').map(it => it.trim()));
+  const fields = radSift(String(select).split(',').map(it => it.trim()));
+
+  for (const field of fields) {
+    assertPlainFieldPath(field);
+  }
+
+  return fields;
 
 }
 
@@ -191,7 +210,13 @@ export function extractSortFromEvent(event: H3Event): Record<string, 1 | -1> | u
     return undefined;
   }
 
-  return radObjectify(String(sort).split(',').map(it => it.split(':')), it => it[0] as string, it => it[1] === 'asc' ? 1 : -1);
+  const parts = String(sort).split(',').map(it => it.split(':'));
+
+  for (const part of parts) {
+    assertPlainFieldPath(part[0] ?? '');
+  }
+
+  return radObjectify(parts, it => it[0] as string, it => it[1] === 'asc' ? 1 : -1);
 
 }
 

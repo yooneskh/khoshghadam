@@ -8,6 +8,8 @@
 /* singleton */
 
 import { type, Type } from 'arktype';
+import { MongoServerError } from 'mongodb';
+import { normalizeDocumentIds } from '../libs/normalize-document-ids';
 
 
 export interface UnifiedSingletonController<T> {
@@ -44,23 +46,62 @@ export function createUnifiedSingletonController<T extends object>(props: { reso
     }
 
 
-    const existing = await dbo.find({
-      filter: {},
-    });
+    const collection = await loadDbClient().then(it => it.collection(props.resource));
+    const existing = await collection.findOne({});
 
     if (existing) {
-      resourceId = existing._id;
+      resourceId = String(existing._id);
       return resourceId;
     }
 
 
-    const created = await dbo.create({
-      document: radCloneDeep(validatedDefaults) as T,
-    });
+    const documentId = `singleton:${props.resource}`;
+
+    const document = {
+      ...radCloneDeep(validatedDefaults),
+      _id: documentId,
+      createdAt: Date.now(),
+    };
 
 
-    resourceId = created._id;
-    return resourceId;
+    const validatedDocument = props.type(document);
+
+    if (validatedDocument instanceof type.errors) {
+      throw new Error(`singleton "${props.resource}" defaults are invalid: ${validatedDocument.summary}`);
+    }
+
+
+    normalizeDocumentIds(document);
+
+
+    try {
+
+      await collection.insertOne(document);
+
+      resourceId = documentId;
+      return resourceId;
+
+    }
+    catch (error) {
+
+      if (!(error instanceof MongoServerError) || Number(error.code) !== 11000) {
+        throw error;
+      }
+
+
+      const winner = await collection.findOne({
+        _id: documentId as any,
+      });
+
+      if (!winner) {
+        throw error;
+      }
+
+
+      resourceId = String(winner._id);
+      return resourceId;
+
+    }
 
   }
 

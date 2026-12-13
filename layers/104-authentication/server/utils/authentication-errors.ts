@@ -1,8 +1,8 @@
 
 /* responsibility */
 
-// Builds the 401 errors that server routes
-// throw for failed authentication.
+// Builds the errors that server routes
+// throw for a missing session or a missing permission.
 
 
 export function createUnauthenticatedError() {
@@ -14,7 +14,7 @@ export function createUnauthenticatedError() {
 
 export function createUnauthorizedError() {
   return createError({
-    statusCode: 401,
+    statusCode: 403,
     statusMessage: 'unauthorized',
   });
 }

@@ -17,43 +17,44 @@ interface ResourceHandlerArgs {
 }
 
 
-function resourceController(resource: string) {
-  return (app[resource as keyof typeof app] as { dbo?: UnifiedResourceController<any>; } | undefined)?.dbo;
-}
+export async function handleResourceSchema(args: ResourceHandlerArgs) {
 
-async function assertOptionalPermission(args: ResourceHandlerArgs) {
   if (args.permission) {
     await assertUserPermission({
       event: args.event,
       permission: args.permission,
     });
   }
-}
 
-export async function handleResourceSchema(args: ResourceHandlerArgs) {
-  await assertOptionalPermission(args);
-  return resourceController(args.resource)?.schema();
+
+  return app[args.resource as keyof typeof app]?.dbo?.schema();
+
 }
 
 export async function handleResourceList(args: ResourceHandlerArgs) {
 
-  await assertOptionalPermission(args);
+  if (args.permission) {
+    await assertUserPermission({
+      event: args.event,
+      permission: args.permission,
+    });
+  }
 
 
   if (getQuery(args.event)?.single === 'true') {
-    return resourceController(args.resource)?.find({
+    return app[args.resource as keyof typeof app]?.dbo?.find({
       filter: extractFilterFromEvent(args.event),
       select: extractSelectFromEvent(args.event),
       populate: extractPopulateFromEvent(args.event),
     });
   }
   else {
-    return resourceController(args.resource)?.list({
+    return app[args.resource as keyof typeof app]?.dbo?.list({
       filter: extractFilterFromEvent(args.event),
       select: extractSelectFromEvent(args.event),
       sort: extractSortFromEvent(args.event),
       skip: Math.max(0, Math.trunc(Number(getQuery(args.event)?.skip ?? 0)) || 0),
-      limit: radClamp(Math.trunc(Number(getQuery(args.event)?.limit ?? 300)) || 300, 0, 300),
+      limit: radClamp(Math.trunc(Number(getQuery(args.event)?.limit ?? 300)) || 300, 1, 300),
       populate: extractPopulateFromEvent(args.event),
     });
   }
@@ -62,10 +63,15 @@ export async function handleResourceList(args: ResourceHandlerArgs) {
 
 export async function handleResourceCount(args: ResourceHandlerArgs) {
 
-  await assertOptionalPermission(args);
+  if (args.permission) {
+    await assertUserPermission({
+      event: args.event,
+      permission: args.permission,
+    });
+  }
 
 
-  return resourceController(args.resource)?.count({
+  return app[args.resource as keyof typeof app]?.dbo?.count({
     filter: extractFilterFromEvent(args.event),
   });
 
@@ -73,10 +79,15 @@ export async function handleResourceCount(args: ResourceHandlerArgs) {
 
 export async function handleResourceRetrieve(args: ResourceHandlerArgs) {
 
-  await assertOptionalPermission(args);
+  if (args.permission) {
+    await assertUserPermission({
+      event: args.event,
+      permission: args.permission,
+    });
+  }
 
 
-  return resourceController(args.resource)?.retrieve({
+  return app[args.resource as keyof typeof app]?.dbo?.retrieve({
     resourceId: getRouterParam(args.event, 'resourceId'),
     populate: extractPopulateFromEvent(args.event),
   });
@@ -85,10 +96,15 @@ export async function handleResourceRetrieve(args: ResourceHandlerArgs) {
 
 export async function handleResourceCreate(args: ResourceHandlerArgs) {
 
-  await assertOptionalPermission(args);
+  if (args.permission) {
+    await assertUserPermission({
+      event: args.event,
+      permission: args.permission,
+    });
+  }
 
 
-  return resourceController(args.resource)?.create({
+  return app[args.resource as keyof typeof app]?.dbo?.create({
     document: await readBody(args.event),
   });
 
@@ -96,10 +112,15 @@ export async function handleResourceCreate(args: ResourceHandlerArgs) {
 
 export async function handleResourceUpdate(args: ResourceHandlerArgs) {
 
-  await assertOptionalPermission(args);
+  if (args.permission) {
+    await assertUserPermission({
+      event: args.event,
+      permission: args.permission,
+    });
+  }
 
 
-  return resourceController(args.resource)?.update({
+  return app[args.resource as keyof typeof app]?.dbo?.update({
     resourceId: getRouterParam(args.event, 'resourceId'),
     document: await readBody(args.event),
   });
@@ -108,10 +129,15 @@ export async function handleResourceUpdate(args: ResourceHandlerArgs) {
 
 export async function handleResourceDelete(args: ResourceHandlerArgs) {
 
-  await assertOptionalPermission(args);
+  if (args.permission) {
+    await assertUserPermission({
+      event: args.event,
+      permission: args.permission,
+    });
+  }
 
 
-  return resourceController(args.resource)?.delete({
+  return app[args.resource as keyof typeof app]?.dbo?.delete({
     resourceId: getRouterParam(args.event, 'resourceId'),
   });
 

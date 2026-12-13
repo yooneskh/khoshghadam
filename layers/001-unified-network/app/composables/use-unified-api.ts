@@ -32,6 +32,8 @@ function handleFetch(args: any) {
 
   if (args.response?.status === 401) {
 
+    useToken().value = null;
+
     toastError({
       title: 'You need to login or register.',
     });

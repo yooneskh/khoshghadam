@@ -47,7 +47,7 @@ async function handleViewItems() {
     subtitle: 'View items of this field',
     columns: props.column.items.properties.map(it => ({
       accessorKey: it.key,
-      header: radTitle(it.key),
+      header: it.title ?? radTitle(it.key),
       resource: it.resource,
       type: it.type,
       items: it.items,

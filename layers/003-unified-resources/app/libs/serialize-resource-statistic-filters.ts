@@ -5,13 +5,14 @@
 // into the unified filter query string.
 
 
-/* statistic filters */
+/* serialize */
 
 export function serializeResourceStatisticFilters(filters?: Record<string, any>) {
 
   if (!filters) {
     return '';
   }
+
 
   return radListify(filters, (key, filter) => {
     const { operator, value } = normalizeResourceStatisticFilter(filter);
@@ -21,6 +22,8 @@ export function serializeResourceStatisticFilters(filters?: Record<string, any>)
 
 }
 
+
+/* normalize */
 
 function normalizeResourceStatisticFilter(filter: any) {
   if (filter && typeof filter === 'object' && !radIsArray(filter)) {

@@ -20,7 +20,7 @@ useHead({
 });
 
 useSeoMeta({
-  description: 'Tiny arcade games in the browser. Runned Over, Minesweeper, and Last Lamp.',
+  description: 'Tiny arcade games in the browser. Runned Over, Minesweeper, Last Lamp, and Reversi.',
 });
 
 useJsonld({
@@ -54,7 +54,7 @@ useJsonld({
     {
       '@type': 'CollectionPage',
       'name': 'Minigames',
-      'description': 'Tiny arcade games in the browser. Runned Over, Minesweeper, and Last Lamp.',
+      'description': 'Tiny arcade games in the browser. Runned Over, Minesweeper, Last Lamp, and Reversi.',
       'url': 'https://khoshghadam.com/minigames',
       'mainEntity': {
         '@type': 'ItemList',
@@ -76,6 +76,12 @@ useJsonld({
             'position': 3,
             'name': 'Last Lamp',
             'url': 'https://khoshghadam.com/minigames/last-lamp',
+          },
+          {
+            '@type': 'ListItem',
+            'position': 4,
+            'name': 'Reversi',
+            'url': 'https://khoshghadam.com/minigames/reversi',
           },
         ],
       },
@@ -106,6 +112,13 @@ const games = [
     name: 'Last Lamp',
     to: {
       name: 'mini-games.last-lamp',
+    },
+  },
+  {
+    pito: 'game-controller',
+    name: 'Reversi',
+    to: {
+      name: 'mini-games.reversi',
     },
   },
 ];

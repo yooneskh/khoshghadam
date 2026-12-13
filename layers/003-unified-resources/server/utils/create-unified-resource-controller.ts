@@ -1,8 +1,8 @@
 
 /* responsibility */
 
-// Creates the typed Mongo controller for a resource
-// with schema, CRUD, and populate support.
+// Creates the typed Mongo controller
+// of one resource.
 
 
 /* interface */
@@ -28,6 +28,7 @@ type UnifiedResourceDocument<T> = AddIdToNestedArrayObjects<T> & {
 };
 
 export interface ResourceMeta {
+  title?: string;
   if?: any;
   resource?: string;
   width?: number;
@@ -69,7 +70,36 @@ export interface UnifiedResourceController<T> {
 }
 
 
-/* schema */
+/* controller */
+
+import { type, Type } from 'arktype';
+import { ensureCollectionIndexes } from '../libs/ensure-collection-indexes';
+
+
+type PopulateNode = {
+  document: any;
+  meta: any;
+  parents: string[];
+};
+
+type PopulateSlot = {
+  holder: any;
+  key: string | number;
+  id: string;
+  resource: string;
+  select: string[] | undefined;
+  parents: string[];
+};
+
+type PopulateIndex = {
+  exact: Record<string, string[]>;
+  ancestor: Set<string>;
+};
+
+
+const resourceRegistry = new Map<string, any>();
+const populateDepthCap = 16;
+
 
 function convertPropertyToSchema(schema: any, properties: any, meta: any): any {
   return radListify(schema as Record<string, any>, (it, schemaItem) => {
@@ -88,16 +118,6 @@ function convertPropertyToSchema(schema: any, properties: any, meta: any): any {
 
   });
 }
-
-
-/* resource */
-
-import { type, Type } from 'arktype';
-import { ensureCollectionIndexes } from '../libs/ensure-collection-indexes';
-
-
-const resourceRegistry = new Map<string, any>();
-
 
 export function createUnifiedResourceController<T extends object>(props: { resource: string, schema: any, type: Type<T>, meta?: Partial<Record<Extract<keyof T, string>, ResourceMeta>>, indexes?: UnifiedResourceIndex[] }): UnifiedResourceController<T> {
 
@@ -124,7 +144,7 @@ export function createUnifiedResourceController<T extends object>(props: { resou
     schema: () => {
       return convertPropertyToSchema(props.schema, (props.type.toJsonSchema() as any)?.properties, props.meta);
     },
-    list: async (args) => {
+    list: async args => {
 
       const collection = await loadDbClient().then(it => it.collection(collectionName));
 
@@ -133,26 +153,26 @@ export function createUnifiedResourceController<T extends object>(props: { resou
 
 
       if (args.populate) {
-        await Promise.all(documents.map(it => populateDocument({
-          document: it,
+        await populateDocuments({
+          documents,
           meta: props.meta,
-          populate: args.populate!,
-        })));
+          populate: args.populate,
+        });
       }
 
 
       return documents;
 
     },
-    count: async (args) => {
+    count: async args => {
       const collection = await loadDbClient().then(it => it.collection(collectionName));
       return collection.countDocuments(args.filter);
     },
-    aggregate: async (args) => {
+    aggregate: async args => {
       const collection = await loadDbClient().then(it => it.collection(collectionName));
       return collection.aggregate(args.pipeline).toArray();
     },
-    find: async (args) => {
+    find: async args => {
 
       const collection = await loadDbClient().then(it => it.collection(collectionName));
 
@@ -174,8 +194,10 @@ export function createUnifiedResourceController<T extends object>(props: { resou
 
 
       if (args.populate) {
-        await populateDocument({
-          document,
+        await populateDocuments({
+          documents: [
+            document,
+          ],
           meta: props.meta,
           populate: args.populate,
         });
@@ -185,7 +207,7 @@ export function createUnifiedResourceController<T extends object>(props: { resou
       return document as unknown as UnifiedResourceDocument<T>;
 
     },
-    retrieve: async (args) => {
+    retrieve: async args => {
 
       const collection = await loadDbClient().then(it => it.collection(collectionName));
 
@@ -207,8 +229,10 @@ export function createUnifiedResourceController<T extends object>(props: { resou
 
 
       if (args.populate) {
-        await populateDocument({
-          document,
+        await populateDocuments({
+          documents: [
+            document,
+          ],
           meta: props.meta,
           populate: args.populate,
         });
@@ -218,7 +242,7 @@ export function createUnifiedResourceController<T extends object>(props: { resou
       return document as unknown as UnifiedResourceDocument<T>;
 
     },
-    create: async (args) => {
+    create: async args => {
 
       const collection = await loadDbClient().then(it => it.collection(collectionName));
 
@@ -228,6 +252,7 @@ export function createUnifiedResourceController<T extends object>(props: { resou
         _id: generateUuid() as any,
         createdAt: Date.now(),
       };
+
 
       const validatedDocument = props.type(document);
 
@@ -245,7 +270,7 @@ export function createUnifiedResourceController<T extends object>(props: { resou
       return validatedDocument as unknown as UnifiedResourceDocument<T>;
 
     },
-    update: async (args) => {
+    update: async args => {
 
       const collection = await loadDbClient().then(it => it.collection(collectionName));
 
@@ -269,6 +294,7 @@ export function createUnifiedResourceController<T extends object>(props: { resou
         'updatedAt',
       ]);
 
+
       const validatedDocument = props.type(updatedDocument);
 
       if (validatedDocument instanceof type.errors) {
@@ -282,6 +308,7 @@ export function createUnifiedResourceController<T extends object>(props: { resou
         createdAt: document.createdAt,
         updatedAt: Date.now(),
       };
+
 
       normalizeDocumentIds(finalDocument);
 
@@ -300,7 +327,7 @@ export function createUnifiedResourceController<T extends object>(props: { resou
       return finalDocument as unknown as UnifiedResourceDocument<T>;
 
     },
-    updateQuery: async (args) => {
+    updateQuery: async args => {
 
       const collection = await loadDbClient().then(it => it.collection(collectionName));
 
@@ -312,6 +339,7 @@ export function createUnifiedResourceController<T extends object>(props: { resou
           updatedAt: Date.now(),
         },
       };
+
 
       const document = await collection.findOneAndUpdate({
         _id: args.resourceId as any,
@@ -328,7 +356,7 @@ export function createUnifiedResourceController<T extends object>(props: { resou
       return document as unknown as UnifiedResourceDocument<T>;
 
     },
-    delete: async (args) => {
+    delete: async args => {
 
       const collection = await loadDbClient().then(it => it.collection(collectionName));
 
@@ -355,9 +383,6 @@ export function createUnifiedResourceController<T extends object>(props: { resou
 
 }
 
-
-/* projection */
-
 function selectToProjection(select?: string[]) {
   if (!select) {
     return undefined;
@@ -366,9 +391,6 @@ function selectToProjection(select?: string[]) {
     return radZipToObject(select, 1) as any;
   }
 }
-
-
-/* document */
 
 function normalizeDocumentIds(value: any) {
 
@@ -389,6 +411,7 @@ function normalizeDocumentIds(value: any) {
         item._id = generateUuid();
       }
 
+
       normalizeDocumentIds(item);
 
     }
@@ -401,88 +424,265 @@ function normalizeDocumentIds(value: any) {
 
 }
 
+function buildPopulateIndex(populate: Record<string, string[]>): PopulateIndex {
 
-/* populate */
+  const ancestor = new Set<string>();
 
-async function populateDocument(args: { document: any, meta: any, populate: Record<string, string[]>, parents?: string[] }) {
 
-  if (!args.document || typeof args.document !== 'object' || Array.isArray(args.document) || !args.meta) {
+  for (const path of Object.keys(populate)) {
+
+    const parts = path.split('.');
+
+
+    for (let index = 1; index < parts.length; index++) {
+      ancestor.add(parts.slice(0, index).join('.'));
+    }
+
+  }
+
+
+  return {
+    exact: populate,
+    ancestor,
+  };
+
+}
+
+function resolvePopulate(path: string, index: PopulateIndex) {
+  if (path in index.exact) {
+
+    const fields = index.exact[path];
+
+    return {
+      select: fields?.[0] ? fields : undefined,
+    };
+
+  }
+  else if (index.ancestor.has(path)) {
+    return {
+      select: undefined,
+    };
+  }
+  else {
+    return undefined;
+  }
+}
+
+function collectPopulateSlots(args: { node: PopulateNode, index: PopulateIndex, slots: PopulateSlot[] }) {
+
+  const document = args.node.document;
+  const meta = args.node.meta;
+
+
+  if (!document || typeof document !== 'object' || Array.isArray(document) || !meta) {
     return;
   }
 
 
-  for (const key in args.document) {
+  for (const key in document) {
 
-    const value = args.document[key];
+    const value = document[key];
 
     const populatePath = [
-      ...(args.parents ?? []),
+      ...args.node.parents,
       key,
     ];
 
-    const keyExactMatch = Object.keys(args.populate).find(it => it === populatePath.join('.'));
-    const keyPreMatch = Object.keys(args.populate).find(it => it === populatePath.join('.') || it.startsWith(populatePath.join('.') + '.'));
-    const populateFields = keyExactMatch ? args.populate[populatePath.join('.')] : keyPreMatch ? [''] : undefined;
-    const targetMeta = args.meta[key];
+    const resolved = resolvePopulate(populatePath.join('.'), args.index);
+    const targetMeta = meta[key];
+
 
     if (typeof value !== 'string' && !Array.isArray(value)) {
       continue;
     }
 
-    if (!targetMeta || !populateFields || (!targetMeta.resource && !targetMeta.children)) {
+    if (!targetMeta || !resolved || (!targetMeta.resource && !targetMeta.children)) {
       continue;
     }
 
 
     if (typeof value === 'string' && targetMeta.resource) {
-
-      args.document[key] = await app[targetMeta.resource as keyof typeof app]?.dbo.find({
-        resourceId: value,
-        select: !populateFields?.[0] ? undefined : populateFields,
+      args.slots.push({
+        holder: document,
+        key,
+        id: value,
+        resource: targetMeta.resource,
+        select: resolved.select,
+        parents: populatePath,
       });
-
-
-      if (args.document[key]) {
-        await populateDocument({
-          document: args.document[key],
-          meta: resourceRegistry.get(targetMeta.resource),
-          populate: args.populate,
-          parents: populatePath,
-        });
-      }
-
     }
     else if (Array.isArray(value)) {
-      await Promise.all(value.map(async (it, index) => {
-        if (typeof it === 'string' && targetMeta.resource) {
+      for (let index = 0; index < value.length; index++) {
 
-          args.document[key][index] = await app[targetMeta.resource as keyof typeof app]?.dbo.find({
-            resourceId: it,
-            select: !populateFields?.[0] ? undefined : populateFields,
-          });
+        const item = value[index];
 
 
-          if (args.document[key][index]) {
-            await populateDocument({
-              document: args.document[key][index],
-              meta: resourceRegistry.get(targetMeta.resource),
-              populate: args.populate,
-              parents: populatePath,
-            });
-          }
-
-        }
-        else if (it && typeof it === 'object' && targetMeta.children) {
-          await populateDocument({
-            document: it,
-            meta: targetMeta.children,
-            populate: args.populate,
+        if (typeof item === 'string' && targetMeta.resource) {
+          args.slots.push({
+            holder: value,
+            key: index,
+            id: item,
+            resource: targetMeta.resource,
+            select: resolved.select,
             parents: populatePath,
           });
         }
-      }));
+        else if (item && typeof item === 'object' && targetMeta.children) {
+          collectPopulateSlots({
+            node: {
+              document: item,
+              meta: targetMeta.children,
+              parents: populatePath,
+            },
+            index: args.index,
+            slots: args.slots,
+          });
+        }
+
+      }
     }
 
+  }
+
+}
+
+function copyPopulateDocument(found: any, select: string[] | undefined) {
+  if (!select) {
+    return radCloneDeep(found);
+  }
+  else {
+    return radCloneDeep({
+      _id: found._id,
+      ...radPick(found, select),
+    });
+  }
+}
+
+async function loadPopulateGroup(group: PopulateSlot[]) {
+
+  let byId = new Map<string, any>();
+  const list = (app[group[0]?.resource as keyof typeof app]?.dbo as { list?: (args: { filter?: any, select?: string[] }) => Promise<any[]> } | undefined)?.list;
+
+
+  if (list) {
+
+    const wantsFull = group.some(it => !it.select);
+    const select = wantsFull ? undefined : radUnique(group.flatMap(it => it.select ?? []));
+    const ids = radUnique(group.map(it => it.id));
+
+
+    if (ids.length) {
+
+      const documents = await list({
+        filter: {
+          _id: {
+            $in: ids,
+          },
+        },
+        select,
+      });
+
+
+      byId = radMapify(documents, (it): string => it._id);
+
+    }
+
+  }
+
+
+  const nodes: PopulateNode[] = [];
+
+
+  for (const slot of group) {
+
+    const found = byId.get(slot.id);
+    const document = found ? copyPopulateDocument(found, slot.select) : undefined;
+
+
+    slot.holder[slot.key] = document;
+
+
+    if (document) {
+      nodes.push({
+        document,
+        meta: resourceRegistry.get(slot.resource),
+        parents: slot.parents,
+      });
+    }
+
+  }
+
+
+  return nodes;
+
+}
+
+async function loadPopulateSlots(slots: PopulateSlot[]) {
+  const groups = Object.values(radGroup(slots, it => it.resource));
+  const loaded = await Promise.all(groups.map(it => loadPopulateGroup(it ?? [])));
+  return radFlat(loaded);
+}
+
+async function populateDocuments(args: { documents: any[], meta: any, populate: Record<string, string[]> }) {
+
+  const index = buildPopulateIndex(args.populate);
+  let nodes: PopulateNode[] = [];
+
+
+  for (const document of args.documents) {
+
+    if (!document || typeof document !== 'object' || Array.isArray(document)) {
+      continue;
+    }
+
+
+    nodes.push({
+      document,
+      meta: args.meta,
+      parents: [],
+    });
+
+  }
+
+
+  for (let depth = 0; depth < populateDepthCap; depth++) {
+
+    const slots: PopulateSlot[] = [];
+
+
+    for (const node of nodes) {
+      collectPopulateSlots({
+        node,
+        index,
+        slots,
+      });
+    }
+
+
+    if (!slots.length) {
+      return;
+    }
+
+
+    nodes = await loadPopulateSlots(slots);
+
+  }
+
+
+  const overflow: PopulateSlot[] = [];
+
+
+  for (const node of nodes) {
+    collectPopulateSlots({
+      node,
+      index,
+      slots: overflow,
+    });
+  }
+
+
+  if (overflow.length) {
+    throw new Error('populate depth exceeded');
   }
 
 }

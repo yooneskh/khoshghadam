@@ -20,9 +20,13 @@ function onRequest(args: any) {
   }
 }
 
+function shouldIgnoreFetchResponse(args: any) {
+  return args.options.handled || args.options.silent || String(args.response?.status)?.[0] === '2' || args.error?.name === 'AbortError' || args.error?.cause?.name === 'AbortError';
+}
+
 function handleFetch(args: any) {
 
-  if (args.options.handled || args.options.silent || String(args.response?.status)?.[0] === '2') {
+  if (shouldIgnoreFetchResponse(args)) {
     return;
   }
 

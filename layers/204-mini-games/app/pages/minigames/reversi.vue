@@ -93,9 +93,13 @@ const markerBob = ref(0);
 const hoveredWorldButton = ref('');
 
 
+const playYaw = 0;
+const playFov = 40;
+const playTilt = Math.tan((16 * Math.PI) / 180);
+
+
 const sim = {
-  yaw: 0.45,
-  pitch: 0.95,
+  yaw: playYaw,
   dragging: false,
   moved: false,
   suppressClick: false,
@@ -389,7 +393,6 @@ function handleOrbitMove(event) {
 
 
   sim.yaw -= dx * 0.005;
-  sim.pitch = radClamp(sim.pitch + dy * 0.004, 0.5, 1.2);
   sim.lastX = event.clientX;
   sim.lastY = event.clientY;
 
@@ -458,23 +461,25 @@ function updateOrbitCamera(step) {
   }
 
 
-  const distance = SIZE * stride * 0.98;
-  const flat = Math.cos(sim.pitch);
+  const camera = playerCamera.value;
+  const aspect = camera.aspect > 0.05 ? camera.aspect : 1;
+  const height = 15.5 * Math.max(1, 1 / aspect);
+  const offset = height * playTilt;
   const shakeX = (Math.random() - 0.5) * sim.shake;
   const shakeY = (Math.random() - 0.5) * sim.shake;
-  const camera = playerCamera.value;
-  const follow = Math.min(1, step * 6);
-  camera.position.x = radLerp(camera.position.x, Math.sin(sim.yaw) * flat * distance + shakeX, follow);
-  camera.position.y = radLerp(camera.position.y, 0.45 + Math.sin(sim.pitch) * distance + shakeY, follow);
-  camera.position.z = radLerp(camera.position.z, Math.cos(sim.yaw) * flat * distance, follow);
-  camera.fov = radLerp(camera.fov, 46, follow);
+  const follow = Math.min(1, step * 3);
+
+  camera.position.x = radLerp(camera.position.x, Math.sin(sim.yaw) * offset + shakeX, follow);
+  camera.position.y = radLerp(camera.position.y, height + shakeY, follow);
+  camera.position.z = radLerp(camera.position.z, Math.cos(sim.yaw) * offset, follow);
+  camera.fov = radLerp(camera.fov, playFov, follow);
   camera.updateProjectionMatrix();
-  camera.lookAt(0, 0.35, 0);
+  camera.lookAt(0, 0, 0);
   camera.updateMatrixWorld();
 
 }
 
-function updateBoothCamera(step, elapsed) {
+function updateBoothCamera(step) {
 
   if (!playerCamera.value) {
     return;
@@ -482,14 +487,13 @@ function updateBoothCamera(step, elapsed) {
 
 
   const camera = playerCamera.value;
-  const breathe = Math.sin(elapsed * 0.62) * 0.04;
   const follow = Math.min(1, step * 2.3);
   camera.position.x = radLerp(camera.position.x, 0, follow);
-  camera.position.y = radLerp(camera.position.y, 2.4 + breathe, follow);
+  camera.position.y = radLerp(camera.position.y, 2.4, follow);
   camera.position.z = radLerp(camera.position.z, boothZ - 6.6, follow);
   camera.fov = radLerp(camera.fov, 42, follow);
   camera.updateProjectionMatrix();
-  camera.lookAt(0, 1.7 + breathe * 0.2, boothZ + 1.2);
+  camera.lookAt(0, 1.7, boothZ + 1.2);
   camera.updateMatrixWorld();
 
 }
@@ -497,13 +501,25 @@ function updateBoothCamera(step, elapsed) {
 function updatePlayBanner() {
 
   const group = playBannerGroup.value;
+  const camera = playerCamera.value;
 
-  if (!group) {
+  if (!group || !camera) {
     return;
   }
 
-  group.position.set(0, 2.85, 0);
-  group.rotation.y = playerCamera.value?.rotation.y || 0;
+
+  const depth = 8.2;
+  const tanHalf = Math.tan((camera.fov * Math.PI) / 360);
+  const viewY = 0.88 * depth * tanHalf;
+  const basis = camera.matrixWorld.elements;
+
+  group.position.set(
+    camera.position.x + (basis[4] * viewY) - (basis[8] * depth),
+    camera.position.y + (basis[5] * viewY) - (basis[9] * depth),
+    camera.position.z + (basis[6] * viewY) - (basis[10] * depth),
+  );
+
+  group.lookAt(camera.position);
 
 }
 
@@ -786,7 +802,7 @@ function handleLoop({ delta, elapsed }) {
 
   if (phase.value !== 'playing') {
     setFog(18, 78);
-    updateBoothCamera(raw, elapsed);
+    updateBoothCamera(raw);
     return;
   }
 
@@ -794,7 +810,7 @@ function handleLoop({ delta, elapsed }) {
     banner.value = '';
   }
 
-  setFog(12, 48);
+  setFog(36, 90);
   updateOrbitCamera(raw);
   updatePlayBanner();
 
@@ -812,8 +828,7 @@ function handleStart() {
   banner.value = 'DAWN MOVES';
   sim.bannerUntil = sim.elapsed + 1.1;
   sim.shake = 0;
-  sim.yaw = 0.45;
-  sim.pitch = 0.95;
+  sim.yaw = playYaw;
   flashOpacity.value = 0;
   playBeep(280, 0.06, 0.03);
   playBeep(180, 0.08, 0.03);
@@ -845,11 +860,6 @@ function handleBackToLineup() {
             1,
             0.12,
             180,
-          ]"
-          :position="[
-            0,
-            2.4,
-            boothZ - 6.6,
           ]"
         />
 

@@ -836,7 +836,7 @@ function handleBackToLineup() {
   <window-base pito="game-controller" title="Reversi">
     <div class="relative h-full min-h-[28rem] overflow-hidden touch-none select-none overscroll-none" :style="{ backgroundColor: sceneTint }" @pointerdown="handleOrbitDown($event)" @pointermove="handleOrbitMove($event)" @pointerup="handleOrbitUp()" @pointercancel="handleOrbitUp()" @contextmenu.prevent>
 
-      <tres-canvas class="absolute inset-0" :clear-color="sceneTint" shadows @ready="handleReady($event)" @loop="handleLoop($event)">
+      <TresCanvas class="absolute inset-0" :clear-color="sceneTint" shadows @ready="handleReady($event)" @loop="handleLoop($event)">
 
         <tres-perspective-camera
           ref="playerCamera"
@@ -1620,7 +1620,7 @@ function handleBackToLineup() {
           </tres-group>
         </template>
 
-      </tres-canvas>
+      </TresCanvas>
 
       <div
         class="absolute inset-0 pointer-events-none"

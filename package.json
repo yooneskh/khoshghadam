@@ -10,18 +10,18 @@
   "dependencies": {
     "@nuxtjs/sitemap": "9.4.1",
     "@theothergothamdev/pluralize-ts": "1.1.0",
-    "@tresjs/nuxt": "5.10.0",
-    "arktype": "3.0.10",
-    "mongodb": "7.10.0",
+    "@tresjs/nuxt": "5.11.0",
+    "arktype": "3.0.11",
+    "mongodb": "8.0.0",
     "nuxt": "4.7.1",
     "nuxt-gtag": "5.1.0",
     "nuxt-jsonld": "3.0.0",
     "nuxt-unified-ui": "0.6.15",
-    "three": "0.187.0",
-    "vue": "3.5.47"
+    "three": "0.188.0",
+    "vue": "3.5.48"
   },
   "devDependencies": {
-    "@types/bun": "1.4.5",
-    "@types/three": "0.187.0"
+    "@types/bun": "1.5.0",
+    "@types/three": "0.188.0"
   }
 }

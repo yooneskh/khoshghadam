@@ -14,6 +14,14 @@ export default defineEventHandler(async event => {
     filter: {
       host,
     },
+    populate: {
+      favicon: [
+        'name',
+        'type',
+        'path',
+        'variants',
+      ],
+    },
   });
 
   if (!site) {
@@ -76,6 +84,7 @@ export default defineEventHandler(async event => {
   return {
     host: site.host,
     kind: site.kind,
+    favicon: site.favicon,
     page,
     posts,
   };

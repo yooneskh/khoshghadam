@@ -9,6 +9,7 @@ const { schema, type, inferred } = parseSchema({
   'host': 'string',
   'kind': "'webagram'",
   'webagramPage?': 'string',
+  'favicon?': 'string',
 });
 
 
@@ -41,6 +42,9 @@ export default defineNitroPlugin(() => {
             kind: 'webagram',
           },
           resource: 'webagramPages',
+        },
+        favicon: {
+          resource: 'media',
         },
       },
       indexes: [

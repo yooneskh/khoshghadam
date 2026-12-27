@@ -11,6 +11,8 @@ const { schema, type, inferred } = parseSchema({
   'slug': 'string',
   'image': 'string',
   'description': 'string',
+  'language?': "'en' | 'fa'",
+  'rtl?': 'boolean',
 });
 
 
@@ -35,6 +37,21 @@ export default defineNitroPlugin(() => {
         },
         image: {
           resource: 'media',
+        },
+        language: {
+          enum: [
+            {
+              value: 'en',
+              label: 'English',
+            },
+            {
+              value: 'fa',
+              label: 'Persian',
+            },
+          ],
+        },
+        rtl: {
+          controlLabel: 'Right to left',
         },
       },
     }),

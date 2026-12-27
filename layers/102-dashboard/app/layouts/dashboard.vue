@@ -35,6 +35,24 @@ const userMenuItems = computed(() => {
 });
 
 
+async function handleLogout() {
+
+  await ufetch('/api/authentication/logout', {
+    method: 'delete',
+  });
+
+
+  useToken().value = '';
+  user.value = undefined;
+
+
+  await navigateTo({
+    name: 'authentication.login',
+  });
+
+}
+
+
 /* navigation */
 
 const navigationItems = computed(() => {
@@ -218,6 +236,16 @@ const navigationItems = computed(() => {
           },
         },
         {
+          icon: 'lucide:waypoints',
+          label: 'Business Sites',
+          to: {
+            name: 'dashboard.resources.single',
+            params: {
+              resourceName: 'business-sites',
+            },
+          },
+        },
+        {
           icon: 'lucide:globe',
           label: 'Webagram',
           children: [
@@ -247,26 +275,6 @@ const navigationItems = computed(() => {
     },
   ];
 });
-
-
-/* handlers */
-
-async function handleLogout() {
-
-  await ufetch('/api/authentication/logout', {
-    method: 'delete',
-  });
-
-
-  useToken().value = '';
-  user.value = undefined;
-
-
-  await navigateTo({
-    name: 'authentication.login',
-  });
-
-}
 
 </script>
 

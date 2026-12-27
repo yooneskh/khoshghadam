@@ -1,39 +1,41 @@
 
 /* responsibility */
 
-// Registers the webagram pages resource
+// Registers the webagram posts resource
 // on the unified app registry.
 
 
 const { schema, type, inferred } = parseSchema({
-  'name': 'string',
-  'business': 'string',
-  'slug': 'string',
-  'image': 'string',
+  'page': 'string',
+  'owner': 'string',
+  'slides': 'string[]',
   'description': 'string',
 });
 
 
 declare global {
   interface UnifiedAppRegistry {
-    webagramPages: {
-      dbo: UnifiedResourceController<typeof inferred>
+    webagramPosts: {
+      dbo: UnifiedResourceController<typeof inferred>;
     };
   }
 };
 
 
 export default defineNitroPlugin(() => {
-  app.webagramPages = {
+  app.webagramPosts = {
     dbo: createUnifiedResourceController({
-      resource: 'webagramPages',
+      resource: 'webagramPosts',
       schema,
       type,
       meta: {
-        business: {
-          resource: 'businesses',
+        page: {
+          resource: 'webagramPages',
         },
-        image: {
+        owner: {
+          resource: 'users',
+        },
+        slides: {
           resource: 'media',
         },
       },

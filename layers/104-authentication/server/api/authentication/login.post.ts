@@ -5,6 +5,9 @@
 // after checking the login credentials.
 
 
+import { verifyPassword } from '../../libs/password-hash';
+
+
 export default defineEventHandler(async event => {
 
   await assertRateLimit({

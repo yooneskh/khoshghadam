@@ -63,6 +63,19 @@ export default defineEventHandler(async event => {
   }
 
 
+  const business = await app.businesses.dbo.find({
+    resourceId: page.business,
+  });
+
+  if (!business) {
+    throw createError({
+      statusCode: 404,
+      statusMessage: 'site not found',
+      message: 'site not found',
+    });
+  }
+
+
   const posts = await app.webagramPosts.dbo.list({
     filter: {
       page: page._id,
@@ -87,6 +100,7 @@ export default defineEventHandler(async event => {
     favicon: site.favicon,
     page,
     posts,
+    owner: business.owner,
   };
 
 });
